@@ -4,7 +4,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import ARRAY, DateTime, ForeignKey, SmallInteger, false, func
+from sqlalchemy import ARRAY, CheckConstraint, DateTime, ForeignKey, SmallInteger, false, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import TYPE_CHECKING
 
@@ -17,6 +17,10 @@ import app.features.users.models # noqa: F401
 
 class Task(Base):
     __tablename__ = "tasks"
+    # A rule the database itself enforces: only a template can have repeat days.
+    __table_args__ = (
+        CheckConstraint("cardinality(repeat_days) = 0 OR is_template", name="repeat_only_templates"),
+    )
 
     id:Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     user_id:Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
@@ -27,9 +31,12 @@ class Task(Base):
     # A template is never done; it's only copied into new normal tasks.
     # server_default fills in false for the rows that already exist when the column is added.
     is_template:Mapped[bool] = mapped_column(default=False, server_default=false())
-    # Weekdays the task comes back on after it's done: 0 = Sunday ... 6 = Saturday.
+    # Templates only: weekdays a copy of it is added to the task list, 0 = Sunday ... 6 = Saturday.
     # Empty list = doesn't repeat. server_default fills in {} for the rows that already exist.
     repeat_days:Mapped[list[int]] = mapped_column(ARRAY(SmallInteger), default=list, server_default="{}")
+    # On a copy made by the repeat job: the template it came from, so the job knows a copy already exists.
+    # SET NULL: deleting the template keeps its copies, they just stop pointing at it.
+    template_id:Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tasks.id", ondelete="SET NULL"))
     created_at:Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     subtasks: Mapped[list["Subtask"]] = relationship(
         order_by="Subtask.created_at", cascade="all, delete-orphan", passive_deletes=True

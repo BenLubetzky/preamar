@@ -69,7 +69,7 @@ def copy_task(
     user_id: uuid.UUID = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> TaskRead:
-    """Create a new normal task with the same title, description, duration and subtask titles as one of the
+    """Create a new normal task with the same title, description, duration, repeat days and subtask titles as one of the
     logged in user's tasks (used to copy a template)"""
     source = get_own_task(task_id, user_id, db)
     task = Task(
@@ -77,6 +77,7 @@ def copy_task(
         title=source.title,
         description=source.description,
         duration_minutes=source.duration_minutes,
+        repeat_days=source.repeat_days,
     )
     # Only the titles are copied, so every new subtask starts not done
     task.subtasks = [Subtask(title=subtask.title) for subtask in source.subtasks]
