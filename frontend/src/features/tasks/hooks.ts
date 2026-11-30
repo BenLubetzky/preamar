@@ -65,13 +65,17 @@ export function useCreateTask() {
             const now = new Date().toISOString();
             // The backend makes the real ids; until the refetch brings them, the task uses a stand-in id
             const tempId = `${TEMP_ID_PREFIX}${crypto.randomUUID()}`;
+            const repeatDays = newTask.repeat_days ?? [];
             const optimistic: Task = {
                 id: tempId,
                 title: newTask.title,
                 description: newTask.description ?? null,
                 duration_minutes: newTask.duration_minutes,
                 done_at: null,
-                is_template: newTask.is_template ?? false,
+                // Same rule as the backend: a task with repeat days is saved as a template
+                is_template: (newTask.is_template ?? false) || repeatDays.length > 0,
+                repeat_days: repeatDays,
+                template_id: null,
                 created_at: now,
                 subtasks: (newTask.subtasks ?? []).map((title) => ({
                     id: `${TEMP_ID_PREFIX}${crypto.randomUUID()}`,

@@ -1,12 +1,14 @@
 "use client";
 
-// The form for adding a task: title, optional description, duration in minutes, and whether it's a template.
+// The form for adding a task: title, optional description, duration in minutes, repeat days, and whether it's a template.
+// A task with repeat days is always saved as a template (the backend enforces it too).
 // Saves through useCreateTask() in hooks.ts, which then refreshes the task list.
 
 import { useState, type FormEvent } from "react";
 import { useCreateTask } from "../hooks";
 import { NewSubtasksField } from "@/features/subtasks/components/NewSubtasksField";
 import { MicButton } from "@/features/voice/components/MicButton";
+import { RepeatDaysField } from "./RepeatDaysField";
 
 /** Closes the New task box. */
 type Props = {
@@ -26,6 +28,8 @@ export function AddTaskForm({ onClose }: Props) {
     const [duration, setDuration] = useState("");
     const [subtasks, setSubtasks] = useState<string[]>([]);
     const [asTemplate, setAsTemplate] = useState(false);
+    const [repeatDays, setRepeatDays] = useState<number[]>([]);
+    const repeats = repeatDays.length > 0;
     // The draft of what's being said right now; shown in the description but not saved.
     const [liveText, setLiveText] = useState("");
 
@@ -39,7 +43,8 @@ export function AddTaskForm({ onClose }: Props) {
                 duration_minutes: Number(duration),
                 // Blank rows are dropped; the backend rejects empty titles
                 subtasks: subtasks.map((t) => t.trim()).filter((t) => t !== ""),
-                is_template: asTemplate,
+                is_template: asTemplate || repeats,
+                repeat_days: repeatDays,
             },
             {
                 onSuccess: () => {
@@ -47,6 +52,7 @@ export function AddTaskForm({ onClose }: Props) {
                     setDescription("");
                     setDuration("");
                     setSubtasks([]);
+                    setRepeatDays([]);
                 },
             },
         );
@@ -118,8 +124,16 @@ export function AddTaskForm({ onClose }: Props) {
                 <span className="text-muted">min</span>
             </div>
 
+            <RepeatDaysField days={repeatDays} onChange={setRepeatDays} />
+
+            {/* With repeat days picked, the box is ticked and locked: a repeating task is always a template */}
             <label className="mt-2.5 flex cursor-pointer items-center gap-2 text-base tracking-wide text-muted">
-                <input type="checkbox" checked={asTemplate} onChange={(e) => setAsTemplate(e.target.checked)} />
+                <input
+                    type="checkbox"
+                    checked={asTemplate || repeats}
+                    disabled={repeats}
+                    onChange={(e) => setAsTemplate(e.target.checked)}
+                />
                 Save as template
             </label>
 

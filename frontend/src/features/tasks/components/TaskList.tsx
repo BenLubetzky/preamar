@@ -37,13 +37,16 @@ export function TaskList() {
                 {task.title}
               </span>
               <span className="text-muted">{task.duration_minutes} min</span>
-              <button
-                type="button"
-                onClick={() => setEditingId(task.id)}
-                className="flex h-8 cursor-pointer items-center px-2 text-lg text-dim hover:bg-btn hover:text-muted"
-              >
-                edit
-              </button>
+              {/* A repeating task's copy is edited through its template, so it gets no edit button */}
+              {task.template_id === null && (
+                <button
+                  type="button"
+                  onClick={() => setEditingId(task.id)}
+                  className="flex h-8 cursor-pointer items-center px-2 text-lg text-dim hover:bg-btn hover:text-muted"
+                >
+                  edit
+                </button>
+              )}
               <DeleteTaskButton taskId={task.id} />
             </div>
             {task.description && <p className="truncate pl-6 text-lg text-dim">{task.description}</p>}

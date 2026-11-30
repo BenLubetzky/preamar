@@ -11,6 +11,10 @@ export type Task = {
     duration_minutes: number;
     done_at: string | null;
     is_template: boolean;
+    /** Templates only: weekdays a copy is added, 0 = Sunday ... 6 = Saturday. Empty = doesn't repeat. */
+    repeat_days: number[];
+    /** Set on a copy the repeat job made from a template; such a copy can't be edited. */
+    template_id: string | null;
     created_at: string;
     subtasks: Subtask[];
 };
@@ -22,6 +26,8 @@ export type TaskCreate = {
     duration_minutes: number;
     subtasks?: string[];
     is_template?: boolean;
+    /** Not empty = the backend saves the task as a template. */
+    repeat_days?: number[];
 }
 
 /** What we send to edit a task: only the fields that changed (TaskUpdate). */

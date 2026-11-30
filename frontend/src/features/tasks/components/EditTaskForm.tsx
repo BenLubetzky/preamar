@@ -9,10 +9,12 @@ import { useUpdateTask } from "../hooks";
 import type { Task } from "../types";
 import { EditSubtasksField } from "@/features/subtasks/components/EditSubtasksField";
 import type { SubtaskDraft } from "@/features/subtasks/types";
+import { RepeatDaysField } from "./RepeatDaysField";
 
-/** Lets the user change a task's title, description, subtasks and duration. */
+/** Lets the user change a task's title, description, subtasks and duration, plus repeat days for a template. */
 export function EditTaskForm({ task, onClose }: { task:Task, onClose: () => void}) {
     const updateTask = useUpdateTask();
+    const [repeatDays, setRepeatDays] = useState(task.repeat_days);
     const [title, setTitle] = useState(task.title);
     const [description, setDescription] = useState(task.description ?? "");
     const [duration, setDuration] = useState(String(task.duration_minutes));
@@ -35,6 +37,8 @@ export function EditTaskForm({ task, onClose }: { task:Task, onClose: () => void
                     subtasks: subtasks
                         .map((s) => ({ ...s, title: s.title.trim() }))
                         .filter((s) => s.title !== ""),
+                    // Only templates can repeat, so a normal task never sends it
+                    ...(task.is_template && { repeat_days: repeatDays }),
                 },
             },
         );
@@ -64,6 +68,7 @@ export function EditTaskForm({ task, onClose }: { task:Task, onClose: () => void
                 onChange={(e) => setDuration(e.target.value)}
                 required
             />
+            {task.is_template && <RepeatDaysField days={repeatDays} onChange={setRepeatDays} />}
             <div className="flex gap-3">
                 <button type="submit" className="btn h-7 px-3">
                     Save
