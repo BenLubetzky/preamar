@@ -10,9 +10,11 @@ import { NewSubtasksField } from "@/features/subtasks/components/NewSubtasksFiel
 import { MicButton } from "@/features/voice/components/MicButton";
 import { RepeatDaysField } from "./RepeatDaysField";
 
-/** Closes the New task box. */
 type Props = {
+    /** Closes the New task box. */
     onClose: () => void;
+    /** Opens or closes the Templates box (HomeLayout's state); used to open it when a template is saved. */
+    setShowTemplates: (shown: boolean) => void;
 }
 
 /** Puts two pieces of text together with a space between, skipping the space if either is empty. */
@@ -21,7 +23,7 @@ function joinWords(first: string, second: string) {
 }
 
 /** Lets the user add a new task. */
-export function AddTaskForm({ onClose }: Props) {
+export function AddTaskForm({ onClose, setShowTemplates }: Props) {
     const createTask = useCreateTask();
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
@@ -33,9 +35,11 @@ export function AddTaskForm({ onClose }: Props) {
     // The draft of what's being said right now; shown in the description but not saved.
     const [liveText, setLiveText] = useState("");
 
-    /** Sends the new task to the backend and empties the form on success. */
+    /** Sends the new task to the backend and empties the form on success; a template also opens the Templates box. */
     function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
+        // Opened right away, not on success: the new template already shows there (useCreateTask's onMutate)
+        if (asTemplate || repeats) setShowTemplates(true);
         createTask.mutate(
             {
                 title,

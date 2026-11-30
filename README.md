@@ -30,10 +30,15 @@ Discussed one at a time, in this order:
 
 In order:
 
-1. **Mic for descriptions** (done?, to confirm): speak to add to a task's description. The Moonshine model runs in the user's browser via transformers.js (free, private, works in every modern browser). Chrome's Web Speech API was tried first and was too inaccurate.
+1. **Mic for descriptions** (done): speak to add to a task's description. The Moonshine model runs in the user's browser via transformers.js (free, private, works in every modern browser). Chrome's Web Speech API was tried first and was too inaccurate.
 2. **Movable boxes** (done): drag the main screen's boxes around.
    - **Layout:** recommendation panel on the left, Tasks in the center, New task on the right with Templates under it (Templates moves to the top when New task is closed).
    - **Front window:** clicking or grabbing a window brings it in front of the others.
    - **Top-right bar:** always on top. A two-windows icon puts every window back in its default place (only the position changes), plus log out.
    - **Scrolling lists:** subtasks (in New task and Edit task) scroll after 3 rows, templates after 4. The scrollbar is hidden; a small down arrow shows there's more, and a newly added subtask scrolls into view.
 3. **Instant updates** (done): change the screen right away (e.g. marking a task done) while the backend saves, instead of waiting for the refetch.
+4. **Repeat days** (done): pick weekdays (S M T W T F S) for a task to repeat on.
+   - **Always a template:** a task with repeat days is saved as a template and edited only in Templates. The database enforces it (a check rule). Saving a template opens the Templates box.
+   - **Daily copies:** an hourly pg_cron job runs the database function `create_repeat_tasks()`. On a template's day (Lisbon time) it adds a normal copy of it, with its subtasks, to the task list. It skips the template if a copy is still unfinished or was already made today. The backend also runs it right after a repeating template is saved, so today's copy shows up at once.
+   - **Copies:** a copy points at its template (`template_id`) and can't be edited. Once done, it's deleted after 24 hours like any task.
+5. **AI assistant** (next): an "AI assistant" button opens a chat window plus a Plan window. It suggests adding, editing or removing tasks, templates and subtasks; you edit, accept or dismiss each suggestion. Uses the Claude API from the backend.

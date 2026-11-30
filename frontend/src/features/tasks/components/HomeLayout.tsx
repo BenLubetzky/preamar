@@ -70,7 +70,7 @@ export function HomeLayout() {
             <div className="flex flex-col gap-6">
                 {showAdd && (
                     <DraggableWindow title="New task" onClose={() => setShowAdd(false)} resetSignal={resetCount}>
-                        <AddTaskForm onClose={() => setShowAdd(false)} />
+                        <AddTaskForm onClose={() => setShowAdd(false)} setShowTemplates={setShowTemplates} />
                     </DraggableWindow>
                 )}
                 {showTemplates && (
