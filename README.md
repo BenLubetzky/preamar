@@ -2,6 +2,24 @@
 
 You tell the app how much free time you have, and it tells you which of your tasks to do with it.
 
+![Preamar's main screen: 45 free minutes, and the recommendation panel picks "Read a chapter" and "Answer emails" from the task list](docs/screenshots/recommendation.jpg)
+
+## Screenshots
+
+**Pick the tasks that fit.** Type in your free minutes and the recommendation panel picks the combination of tasks that uses the most of that time without going over (screenshot above).
+
+**Work through them one at a time.** Start the countdown and the panel shows one task at a time, with its own timer next to it.
+
+![The recommendation panel showing task 1 of 2, "Read a chapter", with its own timer and the main countdown running](docs/screenshots/focus-timer.jpg)
+
+**Add tasks, subtasks and repeating templates.** A task can have subtasks, be saved as a template, or repeat on chosen weekdays. A repeating template adds a fresh copy to the task list on each of its days.
+
+![The New task window with "Morning stretch", 10 minutes, set to repeat on Monday, Wednesday and Friday](docs/screenshots/new-task-repeat.jpg)
+
+## Built with
+
+Next.js + TanStack Query on the frontend, Python + FastAPI + SQLAlchemy on the backend, and Supabase (Postgres, Auth, pg_cron) for the database and login. Speech to text runs in the browser with Moonshine (transformers.js).
+
 ## MVP
 
 - **Task list:** add, edit and delete tasks. Each task has a title, a short description and how long it takes.
