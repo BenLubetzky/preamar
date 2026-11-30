@@ -4,7 +4,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, false, func
+from sqlalchemy import ARRAY, DateTime, ForeignKey, SmallInteger, false, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import TYPE_CHECKING
 
@@ -27,6 +27,9 @@ class Task(Base):
     # A template is never done; it's only copied into new normal tasks.
     # server_default fills in false for the rows that already exist when the column is added.
     is_template:Mapped[bool] = mapped_column(default=False, server_default=false())
+    # Weekdays the task comes back on after it's done: 0 = Sunday ... 6 = Saturday.
+    # Empty list = doesn't repeat. server_default fills in {} for the rows that already exist.
+    repeat_days:Mapped[list[int]] = mapped_column(ARRAY(SmallInteger), default=list, server_default="{}")
     created_at:Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     subtasks: Mapped[list["Subtask"]] = relationship(
         order_by="Subtask.created_at", cascade="all, delete-orphan", passive_deletes=True
