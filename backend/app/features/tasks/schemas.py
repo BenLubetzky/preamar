@@ -27,7 +27,7 @@ class TaskCreate(BaseModel):
     subtasks: list[Annotated[str, Field(min_length=1)]] = []
     # Only set when creating: a task can't be turned into a template later (TaskUpdate has no is_template)
     is_template: bool = False
-    # Empty = doesn't repeat
+    # Empty = doesn't repeat. Not empty = the task is saved as a template (the router does that)
     repeat_days: RepeatDays = []
 
 class TaskRead(BaseModel):
@@ -45,6 +45,8 @@ class TaskRead(BaseModel):
     done_at: datetime | None
     is_template: bool
     repeat_days: list[int]
+    # Set on a copy made by the repeat job; the frontend uses it to hide editing
+    template_id: uuid.UUID | None
     created_at: datetime
     subtasks: list[SubtaskRead]
 
@@ -53,7 +55,7 @@ class TaskUpdate(BaseModel):
     title: str = Field(default=None, min_length=1)
     description: str | None = None
     duration_minutes: int = Field(default=None, gt=0)
-    # Not sent = leave as is; [] = stop repeating
+    # Not sent = leave as is; [] = stop repeating. Only templates can have repeat days.
     repeat_days: RepeatDays = None
     # None = leave subtasks alone; a list = make the subtasks match it exactly
     subtasks: list[SubtaskEdit] | None = None

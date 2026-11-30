@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.auth import get_current_user_id
@@ -46,16 +46,20 @@ def create_task(
     user_id: uuid.UUID = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> TaskRead:
-    """Create a task for the logged-in user"""
+    """Create a task for the logged-in user; a task with repeat days is saved as a template"""
     task = Task(**task_in.model_dump(exclude={"subtasks"}), user_id=user_id)
+    if task.repeat_days:
+        task.is_template = True
     task.subtasks = [Subtask(title=title) for title in task_in.subtasks]
     db.add(task)
     db.commit()
+    if task.repeat_days:
+        create_repeat_copies(db)
     db.refresh(task)
     return TaskRead.model_validate(task)
 
 
-# Helper function
+# Helper functions
 def get_own_task(task_id:uuid.UUID, user_id:uuid.UUID, db:Session) -> Task:
     """Return the task if it exists and belongs to the user, else raise 404"""
     task = db.get(Task, task_id)
@@ -63,21 +67,28 @@ def get_own_task(task_id:uuid.UUID, user_id:uuid.UUID, db:Session) -> Task:
         raise HTTPException(status_code=404, detail="Task not found")
     return task
 
+
+def create_repeat_copies(db:Session) -> None:
+    """Run the database's create_repeat_tasks() now, so today's copy shows up without waiting for the hourly job"""
+    # text() sends raw SQL. The function never makes doubles, so running it extra is safe.
+    db.execute(text("SELECT public.create_repeat_tasks()"))
+    db.commit()
+
 @router.post("/{task_id}/copy", status_code=201)
 def copy_task(
     task_id: uuid.UUID,
     user_id: uuid.UUID = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> TaskRead:
-    """Create a new normal task with the same title, description, duration, repeat days and subtask titles as one of the
+    """Create a new normal task with the same title, description, duration and subtask titles as one of the
     logged in user's tasks (used to copy a template)"""
     source = get_own_task(task_id, user_id, db)
+    # repeat_days isn't copied: a normal task can't repeat
     task = Task(
         user_id=user_id,
         title=source.title,
         description=source.description,
         duration_minutes=source.duration_minutes,
-        repeat_days=source.repeat_days,
     )
     # Only the titles are copied, so every new subtask starts not done
     task.subtasks = [Subtask(title=subtask.title) for subtask in source.subtasks]
@@ -98,6 +109,11 @@ def update_task(
 ) -> TaskRead:
     """Change the sent fields of one of the logged in user's tasks; a sent subtask list replaces the current one"""
     task = get_own_task(task_id, user_id, db)
+    if task.template_id is not None:
+        raise HTTPException(status_code=400, detail="A repeating task's copy can't be edited; edit its template")
+    # The database would refuse it too (repeat_only_templates); this gives a clear message instead of a 500
+    if task_in.repeat_days and not task.is_template:
+        raise HTTPException(status_code=400, detail="Only a template can have repeat days")
     for field, value in task_in.model_dump(exclude_unset=True, exclude={"subtasks"}).items():
         setattr(task, field, value)
     if task_in.subtasks is not None:
@@ -116,6 +132,9 @@ def update_task(
         task.subtasks = kept
         sync_task_done(task.id, db)
     db.commit()
+    # If today was just added to a template's days, its copy shows up now
+    if task.repeat_days:
+        create_repeat_copies(db)
     # db.refresh reloads the row from the database into the Python object
     db.refresh(task)
     return TaskRead.model_validate(task)
