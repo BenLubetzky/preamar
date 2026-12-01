@@ -4,10 +4,11 @@
 // It only places existing components; each one fetches its own data through hooks.ts.
 // Holds the free minutes given by the user. The center box is always present,
 // the recommendation opens after minutes state is updated to a number, the add task box opens by clicking the button "+ Add new task", the templates box by the small "templates" button.
-// The "AI assistant" button opens the chat (under Tasks) and the plan (right of it), and scrolls down to them.
+// The "AI assistant" button opens AssistantWindows: one window under Tasks with the chat and the plan.
 // A bar fixed at the top right holds "put windows back" and log out.
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { AssistantWindows } from "@/features/assistant/components/AssistantWindows";
 import { LogoutButton } from "@/features/auth/components/LogoutButton";
 import { RecommendationPanel } from "./RecommendationPanel";
 import { TaskList } from "./TaskList";
@@ -26,15 +27,6 @@ export function HomeLayout() {
     // Goes up on each "put windows back" click; every window watches it and resets its position
     const [resetCount, setResetCount] = useState(0);
     const [showAssistant, setShowAssistant] = useState(false);
-    // Points at the chat's spot on the page, so we can scroll down to it
-    const assistantRef = useRef<HTMLDivElement>(null);
-
-    // Runs after the screen updates: once the assistant windows exist, scroll them into view.
-    useEffect(() => {
-        if (showAssistant) {
-            assistantRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-    }, [showAssistant]);
 
     return (
       <div className="min-h-screen p-6 font-pixel text-xl text-ink">
@@ -97,22 +89,9 @@ export function HomeLayout() {
                 )}
             </div>
 
-            {/* A second grid row: the chat under Tasks (column 2), the plan right of it (column 3).
-                Closing either one closes both, since they belong together */}
+            {/* A second grid row: one window under Tasks with the chat and, right of it, the plan */}
             {showAssistant && (
-                <>
-                    {/* scroll-mt-6: leaves a small gap above the chat when it's scrolled to */}
-                    <div ref={assistantRef} className="col-start-2 scroll-mt-6">
-                        <DraggableWindow title="AI assistant" onClose={() => setShowAssistant(false)} resetSignal={resetCount}>
-                            <p className="text-dim">Chat goes here</p>
-                        </DraggableWindow>
-                    </div>
-                    <div className="col-start-3">
-                        <DraggableWindow title="Plan" onClose={() => setShowAssistant(false)} resetSignal={resetCount}>
-                            <p className="text-dim">Plan goes here</p>
-                        </DraggableWindow>
-                    </div>
-                </>
+                <AssistantWindows onClose={() => setShowAssistant(false)} resetSignal={resetCount} />
             )}
         </div>
       </div>
