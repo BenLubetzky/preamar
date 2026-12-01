@@ -1,10 +1,13 @@
 "use client";
 
 // The AI assistant's window under Tasks in HomeLayout's grid: the chat on the left, the plan on the right.
-// Will hold the chat, user_plan and last response id in React state, so a page reload forgets them.
+// Holds the chat, user_plan and last response id in React state (a page reload forgets them) and sends messages.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DraggableWindow } from "@/features/windows/DraggableWindow";
+import { useSendAssistantMessage } from "../hooks";
+import type { ChatMessage, PlanItem } from "../types";
+import { AssistantChat } from "./AssistantChat";
 
 type Props = {
     /** Closes the assistant. */
@@ -17,11 +20,33 @@ type Props = {
 export function AssistantWindows({ onClose, resetSignal }: Props) {
     // Points at the chat's spot on the page, so we can scroll down to it
     const chatRef = useRef<HTMLDivElement>(null);
+    const [messages, setMessages] = useState<ChatMessage[]>([]);
+    // The plan on screen. It's sent as user_plan, and each ai_plan that comes back replaces it.
+    const [userPlan, setUserPlan] = useState<PlanItem[]>([]);
+    // The last reply's id, sent back so OpenAI continues the same conversation
+    const [responseId, setResponseId] = useState<string | null>(null);
+    const sendMessage = useSendAssistantMessage();
 
     // [] = run once, right after the windows first appear on screen
     useEffect(() => {
         chatRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, []);
+
+    /** Shows the user's message, sends it with the plan, then shows the reply and takes the new plan. */
+    function handleSend(text: string) {
+        // The updater form (prev => ...) always builds on the latest list
+        setMessages((prev) => [...prev, { from: "user", text }]);
+        sendMessage.mutate(
+            { message: text, user_plan: userPlan, previous_response_id: responseId },
+            {
+                onSuccess: (response) => {
+                    setMessages((prev) => [...prev, { from: "ai", text: response.reply }]);
+                    setUserPlan(response.ai_plan);
+                    setResponseId(response.response_id);
+                },
+            },
+        );
+    }
 
     return (
         // col-start-2 col-span-2: starts under Tasks and stretches over the right column too.
@@ -32,7 +57,12 @@ export function AssistantWindows({ onClose, resetSignal }: Props) {
                 <div className="mt-2 flex gap-6">
                     {/* flex-1: the chat takes the space the plan doesn't */}
                     <div className="flex-1">
-                        <p className="text-dim">Chat goes here</p>
+                        <AssistantChat
+                            messages={messages}
+                            onSend={handleSend}
+                            isPending={sendMessage.isPending}
+                            isError={sendMessage.isError}
+                        />
                     </div>
                     {/* A thin line between the chat and the plan, like the one in the Tasks box */}
                     <div className="w-px bg-btn" />

@@ -26,6 +26,12 @@ export type AssistantRequest = {
     previous_response_id: string | null;
 };
 
+/** One message in the chat. Frontend only: the backend never sees the list, OpenAI keeps the history. */
+export type ChatMessage = {
+    from: "user" | "ai";
+    text: string;
+};
+
 /** What the backend sends back (AssistantResponse). */
 export type AssistantResponse = {
     reply: string;
