@@ -1,7 +1,7 @@
 "use client";
 
-// One suggestion in the plan: a coloured strip and label for its action (add/edit/remove), the whole task as the
-// plan would leave it (fields that differ from the existing task are highlighted), and edit / dismiss buttons.
+// One suggestion in the plan: a box tinted in its action's colour (add/edit/remove), the whole task as the
+// plan would leave it (an edit's changed fields in a different font), and edit / dismiss buttons.
 // Keeps only whether its editor is open; changes go up to AssistantWindows.
 
 import { useState } from "react";
@@ -22,11 +22,12 @@ type Props = {
 /** Short weekday names, by repeat_days number (0 = Sunday). */
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-/** Per action: the label shown and its colour classes (from the --color-add/edit/remove tokens in globals.css). */
+/** Per action: the label shown and its colour classes (from the --color-add/edit/remove tokens in globals.css).
+ *  /10 and /40 = the colour at 10% and 40% strength: a light tint for the background, a softer frame. */
 const ACTION_STYLE = {
-    add: { label: "+ add", text: "text-add", border: "border-add" },
-    edit: { label: "~ edit", text: "text-edit", border: "border-edit" },
-    remove: { label: "- remove", text: "text-remove", border: "border-remove" },
+    add: { label: "+ add", text: "text-add", box: "bg-add/10 border-add/40" },
+    edit: { label: "~ edit", text: "text-edit", box: "bg-edit/10 border-edit/40" },
+    remove: { label: "- remove", text: "text-remove", box: "bg-remove/10 border-remove/40" },
 };
 
 /** Shows one suggestion, or its editor while it's being edited. */
@@ -41,16 +42,17 @@ export function PlanItemCard({ item, currentTask, onChange, onDismiss }: Props) 
     const subtasks = item.subtasks ?? currentTask?.subtasks.map((s) => s.title) ?? [];
     const repeatDays = item.repeat_days ?? currentTask?.repeat_days ?? [];
 
-    /** The edit colour if the value differs from the existing task's, else the field's normal colour. */
-    function colour(value: unknown, existing: unknown, normal: string) {
+    /** A changed field's classes (a different font, so it stands out from the pixel font), else its normal ones. */
+    function fieldStyle(value: unknown, existing: unknown, normal: string) {
         // Only an edit's changed fields are highlighted.
         const changed = currentTask && item.action === "edit" && JSON.stringify(value) !== JSON.stringify(existing);
-        return changed ? "text-edit" : normal;
+        // font-mono = Geist Mono, already loaded in layout.tsx. text-base: it runs larger than the pixel font
+        return changed ? "font-mono text-base text-ink" : normal;
     }
 
     return (
-        // border-l-2: a coloured strip down the left side shows the action
-        <li className={`border-l-2 pl-2 ${style.border}`}>
+        // Each suggestion is its own box: a frame and a light background tint in its action's colour
+        <li className={`border px-2 py-1.5 ${style.box}`}>
             <div className="flex items-center justify-between">
                 <p className={`text-base ${style.text}`}>{style.label}</p>
                 {!editing && (
@@ -81,22 +83,22 @@ export function PlanItemCard({ item, currentTask, onChange, onDismiss }: Props) 
             ) : (
                 <>
                     {/* An empty title only happens if GPT pointed at a task that doesn't exist */}
-                    <p className={colour(title, currentTask?.title, "text-ink")}>{title || "(unknown task)"}</p>
+                    <p className={fieldStyle(title, currentTask?.title, "text-ink")}>{title || "(unknown task)"}</p>
                     {minutes != null && (
-                        <p className={colour(minutes, currentTask?.duration_minutes, "text-muted")}>{minutes} min</p>
+                        <p className={fieldStyle(minutes, currentTask?.duration_minutes, "text-muted")}>{minutes} min</p>
                     )}
                     {description && (
-                        <p className={colour(description, currentTask?.description, "text-soft")}>{description}</p>
+                        <p className={fieldStyle(description, currentTask?.description, "text-soft")}>{description}</p>
                     )}
                     {subtasks.length > 0 && (
-                        <ul className={colour(subtasks, currentTask?.subtasks.map((s) => s.title), "text-soft")}>
+                        <ul className={fieldStyle(subtasks, currentTask?.subtasks.map((s) => s.title), "text-soft")}>
                             {subtasks.map((subtask, i) => (
                                 <li key={i}>· {subtask}</li>
                             ))}
                         </ul>
                     )}
                     {repeatDays.length > 0 && (
-                        <p className={colour(repeatDays, currentTask?.repeat_days, "text-muted")}>
+                        <p className={fieldStyle(repeatDays, currentTask?.repeat_days, "text-muted")}>
                             every {repeatDays.map((day) => DAY_NAMES[day]).join(", ")}
                         </p>
                     )}

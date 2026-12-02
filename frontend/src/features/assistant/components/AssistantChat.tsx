@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ChatMessage } from "../types";
+import { ScrollArea } from "./ScrollArea";
 
 type Props = {
     messages: ChatMessage[];
@@ -38,8 +39,7 @@ export function AssistantChat({ messages, onSend, isPending, isError }: Props) {
 
     return (
         <div className="flex flex-col">
-            {/* max-h + overflow-y-auto: the list stops growing at 20rem and scrolls instead */}
-            <div className="flex max-h-80 flex-col gap-2 overflow-y-auto pr-1">
+            <ScrollArea className="flex flex-col gap-2">
                 {messages.length === 0 && (
                     <p className="text-dim">Ask me to plan your day, add tasks, or tidy up your templates.</p>
                 )}
@@ -56,9 +56,9 @@ export function AssistantChat({ messages, onSend, isPending, isError }: Props) {
                 {isPending && <p className="text-dim">thinking...</p>}
                 {isError && <p className="text-red-400">Couldn&apos;t reach the assistant. Try again.</p>}
                 <div ref={endRef} />
-            </div>
+            </ScrollArea>
 
-            <form onSubmit={handleSubmit} className="mt-3 flex gap-2">
+            <form onSubmit={handleSubmit} className="mt-2 flex gap-2">
                 <input
                     className="field h-8 flex-1 px-2"
                     value={input}

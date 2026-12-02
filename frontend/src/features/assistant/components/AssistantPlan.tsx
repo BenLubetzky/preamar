@@ -6,6 +6,7 @@
 import { useTasks, useTemplates } from "@/features/tasks/hooks";
 import type { PlanItem } from "../types";
 import { PlanItemCard } from "./PlanItemCard";
+import { ScrollArea } from "./ScrollArea";
 
 type Props = {
     plan: PlanItem[];
@@ -34,7 +35,7 @@ export function AssistantPlan({ plan, onChange, onDismiss }: Props) {
             <h3 className="text-xl text-soft">Plan</h3>
             {plan.length === 0 && <p className="text-dim">No suggestions yet.</p>}
 
-            <div className="flex max-h-80 flex-col gap-3 overflow-y-auto pr-1">
+            <ScrollArea className="flex flex-col gap-3">
                 {sections.map((section) =>
                     section.entries.length === 0 ? null : (
                         <div key={section.name}>
@@ -54,7 +55,7 @@ export function AssistantPlan({ plan, onChange, onDismiss }: Props) {
                         </div>
                     ),
                 )}
-            </div>
+            </ScrollArea>
         </div>
     );
 }
