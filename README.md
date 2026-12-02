@@ -18,7 +18,7 @@ You tell the app how much free time you have, and it tells you which of your tas
 
 ## Built with
 
-Next.js + TanStack Query on the frontend, Python + FastAPI + SQLAlchemy on the backend, and Supabase (Postgres, Auth, pg_cron) for the database and login. Speech to text runs in the browser with Moonshine (transformers.js).
+Next.js + TanStack Query on the frontend, Python + FastAPI + SQLAlchemy on the backend, and Supabase (Postgres, Auth, pg_cron) for the database and login. Speech to text runs in the browser with Moonshine (transformers.js). The AI assistant uses OpenAI's GPT from the backend.
 
 ## MVP
 
@@ -59,4 +59,11 @@ In order:
    - **Always a template:** a task with repeat days is saved as a template and edited only in Templates. The database enforces it (a check rule). Saving a template opens the Templates box.
    - **Daily copies:** an hourly pg_cron job runs the database function `create_repeat_tasks()`. On a template's day (Lisbon time) it adds a normal copy of it, with its subtasks, to the task list. It skips the template if a copy is still unfinished or was already made today. The backend also runs it right after a repeating template is saved, so today's copy shows up at once.
    - **Copies:** a copy points at its template (`template_id`) and can't be edited. Once done, it's deleted after 24 hours like any task.
-5. **AI assistant** (next): an "AI assistant" button opens a chat window plus a Plan window. It suggests adding, editing or removing tasks, templates and subtasks; you edit, accept or dismiss each suggestion. Uses the Claude API from the backend.
+5. **AI assistant** (built, needs its first run): the "AI assistant" button, to the right of "Got free time?", opens one movable window under Tasks: the chat on the left, the plan on the right.
+   - **GPT:** the backend calls OpenAI's Responses API (model from `MODEL` in `backend/.env`). Each message sends the user's message, their unfinished tasks and templates (read from the database by the backend) and `user_plan`, the plan as it is on screen. `previous_response_id` lets OpenAI keep the conversation, so the chat isn't resent.
+   - **Plan:** GPT returns a reply plus `ai_plan`, which becomes the new `user_plan`. Suggestions sit in Tasks and Templates sections, each in a box tinted green (add), amber (edit) or red (remove). An edit shows the whole task; fields it changes get a red "(CHANGED)" tag and orange italic.
+   - **Buttons:** accept, edit (pre-filled, title and minutes required) and dismiss on each suggestion, plus Accept all. Accepting goes through the normal task hooks; the assistant itself never changes data.
+   - **Memory:** the chat and plan are forgotten on a page reload.
+6. **Login redesign:** the login page in the main screen's style.
+7. **Sign up:** the page exists (`/signup`); it needs the same redesign.
+8. **Shorter task list:** show about 5 tasks and scroll the rest, like subtasks after 3.
