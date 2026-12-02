@@ -1,5 +1,5 @@
-// The "/login" route: shows the login form.
-// It only places the form on the page; the form talks to Supabase itself
+// The "/login" route: the valley background, the logo, and the login panel.
+// It only places things on the page; the form talks to Supabase itself
 
 import Link from "next/link";
 import { LoginForm } from "@/features/auth/components/LoginForm";
@@ -8,16 +8,25 @@ import { ValleyBackground } from "@/features/scene/components/ValleyBackground";
 /** Shows the login page */
 export default function LoginPage() {
     return (
-        <main className="mx-auto max-w-sm p-8">
+        <div className="min-h-screen p-6 font-pixel text-xl text-ink">
             <ValleyBackground />
-            <h1 className="mb-4 text-2xl font-semibold">Log in</h1>
-            <LoginForm />
-            <p className="mt-4 text-sm">
-                No account?{" "}
-                <Link href="/signup" className="underline">
-                    Sign up here
-                </Link>
-            </p>
-        </main>
+            {/* Same logo, size and spot as on the home screen */}
+            <h1 className="text-4xl text-accent">preamar</h1>
+
+            {/* fixed + grid place-items-center: puts the panel in the middle of the screen;
+                pb-[30vh] pushes that middle up, so the panel sits well above center */}
+            <main className="fixed inset-0 grid place-items-center pb-[30vh]">
+                {/* No box behind it: white text straight on the valley, with a small dark shadow so it stays readable */}
+                <section className="w-[22rem] p-7 text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]">
+                    <p className="mb-3 text-center text-base">
+                        no account?{" "}
+                        <Link href="/signup" className="underline hover:text-accent">
+                            sign up
+                        </Link>
+                    </p>
+                    <LoginForm />
+                </section>
+            </main>
+        </div>
     );
 }

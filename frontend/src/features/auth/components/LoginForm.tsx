@@ -32,25 +32,27 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <input
-        className="rounded border p-2"
+        className="h-10 rounded border border-white bg-white px-2 text-[#1A1510] outline-none [text-shadow:none] placeholder:text-[#9A8A6A] focus:border-accent"
         type="email"
-        placeholder="Email"
+        placeholder="email"
+        aria-label="Email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         required
       />
       <input
-        className="rounded border p-2"
+        className="h-10 rounded border border-white bg-white px-2 text-[#1A1510] outline-none [text-shadow:none] placeholder:text-[#9A8A6A] focus:border-accent"
         type="password"
-        placeholder="Password"
+        placeholder="password"
+        aria-label="Password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         required
       />
-      <button type="submit" className="rounded bg-black p-2 text-white">
-        Log in
+      <button type="submit" className="mt-1 cursor-pointer self-center hover:text-accent">
+        log in
       </button>
-      {error && <p className="text-red-600">{error}</p>}
+      {error && <p className="text-base text-remove">{error}</p>}
     </form>
   );
 }
