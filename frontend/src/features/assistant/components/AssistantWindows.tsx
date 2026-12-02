@@ -60,9 +60,10 @@ export function AssistantWindows({ onClose, resetSignal }: Props) {
     }
 
     return (
-        // col-start-2 col-span-2: starts under Tasks and stretches over the right column too.
+        // col-span-3: a row of its own across all three columns. justify-self-center + w-[56rem]: a fixed width,
+        // centered in that row; the side columns are equally wide, so that's centered under Tasks.
         // scroll-mt-6: a small gap above the window when it's scrolled to
-        <div ref={chatRef} className="col-start-2 col-span-2 scroll-mt-6">
+        <div ref={chatRef} className="col-span-3 w-[56rem] justify-self-center scroll-mt-6">
             {/* One window, so the chat and the plan always move together */}
             <DraggableWindow title="AI assistant" onClose={onClose} resetSignal={resetSignal}>
                 <div className="mt-2 flex gap-6">

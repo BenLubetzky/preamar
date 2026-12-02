@@ -40,7 +40,7 @@ export function HomeLayout() {
 
         {/* isolate: the windows' z-indexes only compete with each other inside this box, so however high
             they climb, they can never cover the top-right bar */}
-        <div className="isolate mt-6 grid grid-cols-[19rem_26rem_19rem] items-start justify-center gap-6">
+        <div className="isolate mt-6 grid grid-cols-[24rem_26rem_24rem] items-start justify-center gap-6">
             {/* The left column: just the recommendation panel */}
             <div>
                 {minutes != null && (

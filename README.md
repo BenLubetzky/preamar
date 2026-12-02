@@ -68,8 +68,8 @@ In order:
    - **Mic:** speak a chat message, like the mic for descriptions.
    - **Centered:** move the assistant window to the middle of the screen.
    - **Growing message box:** the chat input wraps to a new line instead of scrolling sideways, grows a few lines, then scrolls.
-7. **Login redesign:** the login page in the main screen's style.
-8. **Sign up:** the page exists (`/signup`); it needs the same redesign.
+7. **Login redesign** (done): an animated pixel night valley behind the page (`features/scene/valley.ts`, the same style as the task list's forest), the logo top-left like the main screen, and a simple boxless form: white text, white inputs, a text-only "log in" button, and the sign-up link above the inputs.
+8. **Sign up** (done): `/signup` uses the same background and design as login.
 9. **Shorter task list:** show about 5 tasks and scroll the rest, like subtasks after 3.
 
 ## To check
