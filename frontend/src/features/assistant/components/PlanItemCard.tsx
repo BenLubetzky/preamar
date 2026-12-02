@@ -1,7 +1,7 @@
 "use client";
 
 // One suggestion in the plan: a box tinted in its action's colour (add/edit/remove), the whole task as the
-// plan would leave it (an edit's changed fields get a CHANGED tag and orange italic), and edit / dismiss buttons.
+// plan would leave it (an edit's changed fields get a CHANGED tag and orange italic), and accept / edit / dismiss buttons.
 // Keeps only whether its editor is open; changes go up to AssistantWindows.
 
 import { useState, type ReactNode } from "react";
@@ -13,6 +13,10 @@ type Props = {
     item: PlanItem;
     /** The task an edit or remove is about, from the task cache; undefined for an add. */
     currentTask?: Task;
+    /** False when the item can't be carried out (e.g. its task no longer exists), which disables accept. */
+    canAccept: boolean;
+    /** Carries out the item and takes it off the plan. */
+    onAccept: () => void;
     /** Called with the edited item; replaces it in user_plan. */
     onChange: (item: PlanItem) => void;
     /** Removes the item from user_plan. */
@@ -31,7 +35,7 @@ const ACTION_STYLE = {
 };
 
 /** Shows one suggestion, or its editor while it's being edited. */
-export function PlanItemCard({ item, currentTask, onChange, onDismiss }: Props) {
+export function PlanItemCard({ item, currentTask, canAccept, onAccept, onChange, onDismiss }: Props) {
     const [editing, setEditing] = useState(false);
     const style = ACTION_STYLE[item.action];
 
@@ -54,7 +58,17 @@ export function PlanItemCard({ item, currentTask, onChange, onDismiss }: Props) 
                 <p className={`text-base ${style.text}`}>{style.label}</p>
                 {!editing && (
                     <div className="flex gap-2 text-base">
-                        {/* A remove has nothing to change, so it only gets dismiss */}
+                        {/* disabled: greyed out and unclickable when the item can't be carried out */}
+                        <button
+                            type="button"
+                            className="cursor-pointer text-add hover:text-ink disabled:cursor-not-allowed disabled:text-dim"
+                            onClick={onAccept}
+                            disabled={!canAccept}
+                            title={canAccept ? undefined : "This suggestion can't be applied"}
+                        >
+                            accept
+                        </button>
+                        {/* A remove has nothing to change, so it only gets accept and dismiss */}
                         {item.action !== "remove" && (
                             <button type="button" className="cursor-pointer text-dim hover:text-muted" onClick={() => setEditing(true)}>
                                 edit

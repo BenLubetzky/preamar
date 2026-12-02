@@ -54,9 +54,9 @@ export function AssistantWindows({ onClose, resetSignal }: Props) {
         setUserPlan((prev) => prev.map((old, i) => (i === index ? item : old)));
     }
 
-    /** Drops one plan item. */
-    function dismissPlanItem(index: number) {
-        setUserPlan((prev) => prev.filter((_, i) => i !== index));
+    /** Drops the plan items at these positions (dismissed or accepted). */
+    function removePlanItems(indexes: number[]) {
+        setUserPlan((prev) => prev.filter((_, i) => !indexes.includes(i)));
     }
 
     return (
@@ -78,7 +78,7 @@ export function AssistantWindows({ onClose, resetSignal }: Props) {
                     {/* A thin line between the chat and the plan, like the one in the Tasks box */}
                     <div className="w-px bg-btn" />
                     <div className="w-72">
-                        <AssistantPlan plan={userPlan} onChange={changePlanItem} onDismiss={dismissPlanItem} />
+                        <AssistantPlan plan={userPlan} onChange={changePlanItem} onRemove={removePlanItems} />
                     </div>
                 </div>
             </DraggableWindow>
