@@ -64,6 +64,16 @@ In order:
    - **Plan:** GPT returns a reply plus `ai_plan`, which becomes the new `user_plan`. Suggestions sit in Tasks and Templates sections, each in a box tinted green (add), amber (edit) or red (remove). An edit shows the whole task; fields it changes get a red "(CHANGED)" tag and orange italic.
    - **Buttons:** accept, edit (pre-filled, title and minutes required) and dismiss on each suggestion, plus Accept all. Accepting goes through the normal task hooks; the assistant itself never changes data.
    - **Memory:** the chat and plan are forgotten on a page reload.
-6. **Login redesign:** the login page in the main screen's style.
-7. **Sign up:** the page exists (`/signup`); it needs the same redesign.
-8. **Shorter task list:** show about 5 tasks and scroll the rest, like subtasks after 3.
+6. **Assistant touch-ups:**
+   - **Mic:** speak a chat message, like the mic for descriptions.
+   - **Centered:** move the assistant window to the middle of the screen.
+   - **Growing message box:** the chat input wraps to a new line instead of scrolling sideways, grows a few lines, then scrolls.
+7. **Login redesign:** the login page in the main screen's style.
+8. **Sign up:** the page exists (`/signup`); it needs the same redesign.
+9. **Shorter task list:** show about 5 tasks and scroll the rest, like subtasks after 3.
+
+## To check
+
+- **Deleted repeat copy comes back:** removing a template's daily copy (through the assistant) deleted it, but it showed up again. Likely cause: `create_repeat_tasks()` knows "a copy was made today" only by finding that copy, so once it's deleted, the next run makes a new one.
+- **Failed accept:** an accepted suggestion leaves the plan even if saving it fails.
+- **Clearing a description:** an edit in the plan can't remove a description completely.
