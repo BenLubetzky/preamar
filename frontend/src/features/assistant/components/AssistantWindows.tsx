@@ -49,6 +49,16 @@ export function AssistantWindows({ onClose, resetSignal }: Props) {
         );
     }
 
+    /** Swaps in the user's edited version of one plan item. */
+    function changePlanItem(index: number, item: PlanItem) {
+        setUserPlan((prev) => prev.map((old, i) => (i === index ? item : old)));
+    }
+
+    /** Drops one plan item. */
+    function dismissPlanItem(index: number) {
+        setUserPlan((prev) => prev.filter((_, i) => i !== index));
+    }
+
     return (
         // col-start-2 col-span-2: starts under Tasks and stretches over the right column too.
         // scroll-mt-6: a small gap above the window when it's scrolled to
@@ -68,7 +78,7 @@ export function AssistantWindows({ onClose, resetSignal }: Props) {
                     {/* A thin line between the chat and the plan, like the one in the Tasks box */}
                     <div className="w-px bg-btn" />
                     <div className="w-72">
-                        <AssistantPlan plan={userPlan} />
+                        <AssistantPlan plan={userPlan} onChange={changePlanItem} onDismiss={dismissPlanItem} />
                     </div>
                 </div>
             </DraggableWindow>
