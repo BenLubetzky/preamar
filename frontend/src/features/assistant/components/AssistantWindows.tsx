@@ -8,6 +8,7 @@ import { DraggableWindow } from "@/features/windows/DraggableWindow";
 import { useSendAssistantMessage } from "../hooks";
 import type { ChatMessage, PlanItem } from "../types";
 import { AssistantChat } from "./AssistantChat";
+import { AssistantPlan } from "./AssistantPlan";
 
 type Props = {
     /** Closes the assistant. */
@@ -67,8 +68,7 @@ export function AssistantWindows({ onClose, resetSignal }: Props) {
                     {/* A thin line between the chat and the plan, like the one in the Tasks box */}
                     <div className="w-px bg-btn" />
                     <div className="w-72">
-                        <h3 className="text-xl text-soft">Plan</h3>
-                        <p className="text-dim">Plan goes here</p>
+                        <AssistantPlan plan={userPlan} />
                     </div>
                 </div>
             </DraggableWindow>

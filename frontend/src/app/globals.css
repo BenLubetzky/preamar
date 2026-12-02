@@ -40,6 +40,10 @@ body {
   --color-btn-hover: #3A2C1C;
   --color-btn-line: #6A5030; /* button border */
   --color-panel: #0E0C09E8;  /* box background, slightly see-through */
+  /* AI assistant plan items, toned down to sit with the palette above */
+  --color-add: #8FA86A;      /* muted moss green: add */
+  --color-edit: #D9A84E;     /* soft amber: edit */
+  --color-remove: #C46A5A;   /* softened red: remove */
 }
 
 /* The dark box with the brown inner frame. */
