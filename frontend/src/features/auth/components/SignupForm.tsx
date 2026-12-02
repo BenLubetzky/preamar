@@ -37,33 +37,36 @@ export function SignupForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <input
-        className="rounded border p-2"
-        placeholder="Username"
+        className="h-10 rounded border border-white bg-white px-2 text-[#1A1510] outline-none [text-shadow:none] placeholder:text-[#9A8A6A] focus:border-accent"
+        placeholder="username"
+        aria-label="Username"
         value={username}
         onChange={(e) => setUsername(e.target.value)}
         required
       />
       <input
-        className="rounded border p-2"
+        className="h-10 rounded border border-white bg-white px-2 text-[#1A1510] outline-none [text-shadow:none] placeholder:text-[#9A8A6A] focus:border-accent"
         type="email"
-        placeholder="Email"
+        placeholder="email"
+        aria-label="Email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         required
       />
       <input
-        className="rounded border p-2"
+        className="h-10 rounded border border-white bg-white px-2 text-[#1A1510] outline-none [text-shadow:none] placeholder:text-[#9A8A6A] focus:border-accent"
         type="password"
-        placeholder="Password"
+        placeholder="password"
+        aria-label="Password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         required
       />
-      <button type="submit" className="rounded bg-black p-2 text-white">
-        Sign up
+      <button type="submit" className="mt-1 cursor-pointer self-center hover:text-accent">
+        sign up
       </button>
-      {error && <p className="text-red-600">{error}</p>}
-      {message && <p>{message}</p>}
+      {error && <p className="text-base text-remove">{error}</p>}
+      {message && <p className="text-center text-base">{message}</p>}
     </form>
   );
 }
