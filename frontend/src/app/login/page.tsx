@@ -3,11 +3,13 @@
 
 import Link from "next/link";
 import { LoginForm } from "@/features/auth/components/LoginForm";
+import { ValleyBackground } from "@/features/scene/components/ValleyBackground";
 
 /** Shows the login page */
 export default function LoginPage() {
     return (
         <main className="mx-auto max-w-sm p-8">
+            <ValleyBackground />
             <h1 className="mb-4 text-2xl font-semibold">Log in</h1>
             <LoginForm />
             <p className="mt-4 text-sm">
