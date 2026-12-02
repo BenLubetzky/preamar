@@ -35,12 +35,17 @@ export function AssistantPlan({ plan, onChange, onDismiss }: Props) {
             <h3 className="text-xl text-soft">Plan</h3>
             {plan.length === 0 && <p className="text-dim">No suggestions yet.</p>}
 
-            <ScrollArea className="flex flex-col gap-3">
-                {sections.map((section) =>
-                    section.entries.length === 0 ? null : (
-                        <div key={section.name}>
-                            <p className="text-muted">{section.name}</p>
-                            <ul className="mt-1 flex flex-col gap-2">
+            <ScrollArea className="flex flex-col">
+                {sections
+                    .filter((section) => section.entries.length > 0)
+                    .map((section, i) => (
+                        // Every section after the first gets a thick line above it, so Tasks and Templates are clearly apart
+                        <div key={section.name} className={i > 0 ? "mt-4 border-t-2 border-line pt-3" : ""}>
+                            {/* A big heading with a thin line under it, and how many suggestions are in the section */}
+                            <h4 className="border-b border-line pb-1 text-2xl text-accent">
+                                {section.name} <span className="text-muted">({section.entries.length})</span>
+                            </h4>
+                            <ul className="mt-2 flex flex-col gap-2">
                                 {section.entries.map(({ item, index }) => (
                                     <PlanItemCard
                                         // A new ai_plan replaces the whole list, so the position is a fine key
@@ -53,8 +58,7 @@ export function AssistantPlan({ plan, onChange, onDismiss }: Props) {
                                 ))}
                             </ul>
                         </div>
-                    ),
-                )}
+                    ))}
             </ScrollArea>
         </div>
     );

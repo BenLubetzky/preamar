@@ -1,10 +1,10 @@
 "use client";
 
 // One suggestion in the plan: a box tinted in its action's colour (add/edit/remove), the whole task as the
-// plan would leave it (an edit's changed fields in a different font), and edit / dismiss buttons.
+// plan would leave it (an edit's changed fields get a CHANGED tag and orange italic), and edit / dismiss buttons.
 // Keeps only whether its editor is open; changes go up to AssistantWindows.
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Task } from "@/features/tasks/types";
 import type { PlanItem } from "../types";
 import { PlanItemEditor } from "./PlanItemEditor";
@@ -42,12 +42,9 @@ export function PlanItemCard({ item, currentTask, onChange, onDismiss }: Props) 
     const subtasks = item.subtasks ?? currentTask?.subtasks.map((s) => s.title) ?? [];
     const repeatDays = item.repeat_days ?? currentTask?.repeat_days ?? [];
 
-    /** A changed field's classes (a different font, so it stands out from the pixel font), else its normal ones. */
-    function fieldStyle(value: unknown, existing: unknown, normal: string) {
-        // Only an edit's changed fields are highlighted.
-        const changed = currentTask && item.action === "edit" && JSON.stringify(value) !== JSON.stringify(existing);
-        // font-mono = Geist Mono, already loaded in layout.tsx. text-base: it runs larger than the pixel font
-        return changed ? "font-mono text-base text-ink" : normal;
+    /** Whether this is an edit and the value differs from the existing task's (JSON.stringify compares lists by contents). */
+    function isChanged(value: unknown, existing: unknown) {
+        return currentTask !== undefined && item.action === "edit" && JSON.stringify(value) !== JSON.stringify(existing);
     }
 
     return (
@@ -83,27 +80,52 @@ export function PlanItemCard({ item, currentTask, onChange, onDismiss }: Props) 
             ) : (
                 <>
                     {/* An empty title only happens if GPT pointed at a task that doesn't exist */}
-                    <p className={fieldStyle(title, currentTask?.title, "text-ink")}>{title || "(unknown task)"}</p>
+                    <Field changed={isChanged(title, currentTask?.title)} normal="text-ink">
+                        {title || "(unknown task)"}
+                    </Field>
                     {minutes != null && (
-                        <p className={fieldStyle(minutes, currentTask?.duration_minutes, "text-muted")}>{minutes} min</p>
+                        <Field changed={isChanged(minutes, currentTask?.duration_minutes)} normal="text-muted">
+                            {minutes} min
+                        </Field>
                     )}
                     {description && (
-                        <p className={fieldStyle(description, currentTask?.description, "text-soft")}>{description}</p>
+                        <Field changed={isChanged(description, currentTask?.description)} normal="text-soft">
+                            {description}
+                        </Field>
                     )}
                     {subtasks.length > 0 && (
-                        <ul className={fieldStyle(subtasks, currentTask?.subtasks.map((s) => s.title), "text-soft")}>
-                            {subtasks.map((subtask, i) => (
-                                <li key={i}>· {subtask}</li>
-                            ))}
-                        </ul>
+                        <Field changed={isChanged(subtasks, currentTask?.subtasks.map((s) => s.title))} normal="text-soft">
+                            <ul>
+                                {subtasks.map((subtask, i) => (
+                                    <li key={i}>· {subtask}</li>
+                                ))}
+                            </ul>
+                        </Field>
                     )}
                     {repeatDays.length > 0 && (
-                        <p className={fieldStyle(repeatDays, currentTask?.repeat_days, "text-muted")}>
+                        <Field changed={isChanged(repeatDays, currentTask?.repeat_days)} normal="text-muted">
                             every {repeatDays.map((day) => DAY_NAMES[day]).join(", ")}
-                        </p>
+                        </Field>
                     )}
                 </>
             )}
         </li>
     );
+}
+
+/** One field of the card: its normal colour, or a CHANGED tag plus orange italic when an edit changes it. */
+function Field({ changed, normal, children }: { changed: boolean; normal: string; children: ReactNode }) {
+    // div, not p: the subtasks field holds a <ul>, which isn't allowed inside a <p>
+    return (
+        <div className={changed ? "italic text-changed" : normal}>
+            {changed && <ChangedTag />}
+            {children}
+        </div>
+    );
+}
+
+/** A red "(CHANGED)" label in front of a changed field. */
+function ChangedTag() {
+    // not-italic keeps the label upright; text-red-400 is the red the app already uses for overtime and errors
+    return <span className="mr-1.5 not-italic text-red-400">(CHANGED)</span>;
 }

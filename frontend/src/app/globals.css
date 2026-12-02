@@ -44,6 +44,7 @@ body {
   --color-add: #8FA86A;      /* muted moss green: add */
   --color-edit: #D9A84E;     /* soft amber: edit */
   --color-remove: #C46A5A;   /* softened red: remove */
+  --color-changed: #F08A2A;  /* hard orange: a field an edit changes */
 }
 
 /* The dark box with the brown inner frame. */
