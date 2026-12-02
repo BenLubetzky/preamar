@@ -96,10 +96,11 @@ export function RecommendationPanel({ minutes }: Props) {
                                         type="button"
                                         aria-label={open ? "Hide description" : "Show description"}
                                         aria-expanded={open}
-                                        className={`cursor-pointer text-accent transition-transform ${open ? "rotate-90" : ""}`}
+                                        // A 24px square so it's easy to hit; only the › inside rotates
+                                        className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center text-accent hover:bg-btn"
                                         onClick={() => toggleDescription(task.id)}
                                     >
-                                        ›
+                                        <span className={`transition-transform ${open ? "rotate-90" : ""}`}>›</span>
                                     </button>
                                     <span className="min-w-0 flex-1 truncate">{task.title}</span>
                                     <span className="text-muted">{task.duration_minutes}</span>

@@ -20,6 +20,8 @@ const VISIBLE_ROWS = 4;
 export function TemplateList() {
     const { data: templates, isPending, isError } = useTemplates();
     const [editingId, setEditingId] = useState<string | null>(null);
+    // The templates whose description is open right now
+    const [openIds, setOpenIds] = useState<string[]>([]);
     // The template being dragged right now, so it keeps its gold line until it's dropped
     const [draggingId, setDraggingId] = useState<string | null>(null);
     const listRef = useRef<HTMLUListElement>(null);
@@ -27,7 +29,7 @@ export function TemplateList() {
     const [maxHeight, setMaxHeight] = useState<number | undefined>(undefined);
     const scrolls = (templates?.length ?? 0) > VISIBLE_ROWS;
 
-    // Rows aren't all the same height (a description adds a line, the edit form is much taller), so instead of
+    // Rows aren't all the same height (an open description adds lines, the edit form is much taller), so instead of
     // a fixed number we measure where the 4th row ends. useLayoutEffect runs after React updates the page but
     // before the browser paints it, so the limit is in place before you'd ever see the list too tall.
     // Must sit above the early returns below: React needs the same hooks, in the same order, every render.
@@ -42,7 +44,7 @@ export function TemplateList() {
         // the rows have moved up by that much, so add it back. + 2: room for the py-px padding.
         const top = list.getBoundingClientRect().top;
         setMaxHeight(lastVisible.getBoundingClientRect().bottom - top + list.scrollTop + 2);
-    }, [templates, editingId, scrolls]);
+    }, [templates, editingId, scrolls, openIds]);
 
     if (isPending) return <p className="text-muted">Loading templates...</p>;
     if (isError) return <p className="text-muted">Couldn&apos;t load your templates.</p>;
@@ -60,6 +62,11 @@ export function TemplateList() {
         setDraggingId(id);
     }
 
+    /** Opens or closes the description under one template. */
+    function toggleDescription(id: string) {
+        setOpenIds(openIds.includes(id) ? openIds.filter((x) => x !== id) : [...openIds, id]);
+    }
+
     return (
         <>
             <p className="mb-1 text-lg text-dim">Drag one onto Tasks to add it.</p>
@@ -72,8 +79,9 @@ export function TemplateList() {
                 }`}
                 style={{ maxHeight }}
             >
-                {templates.map((template) =>
-                    editingId === template.id ? (
+                {templates.map((template) => {
+                    const open = openIds.includes(template.id);
+                    return editingId === template.id ? (
                         <li key={template.id} className="border border-line p-2">
                             <EditTaskForm task={template} onClose={() => setEditingId(null)} />
                         </li>
@@ -91,6 +99,16 @@ export function TemplateList() {
                             }`}
                         >
                             <div className="flex items-center gap-2.5">
+                                <button
+                                    type="button"
+                                    aria-label={open ? "Hide description" : "Show description"}
+                                    aria-expanded={open}
+                                    // A 32px square (same height as "edit") so it's easy to hit; only the › inside rotates
+                                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center text-accent hover:bg-btn"
+                                    onClick={() => toggleDescription(template.id)}
+                                >
+                                    <span className={`transition-transform ${open ? "rotate-90" : ""}`}>›</span>
+                                </button>
                                 <span className="min-w-0 flex-1 truncate">{template.title}</span>
                                 <span className="text-muted">{template.duration_minutes} min</span>
                                 <button
@@ -102,8 +120,8 @@ export function TemplateList() {
                                 </button>
                                 <DeleteTaskButton taskId={template.id} />
                             </div>
-                            {template.description && (
-                                <p className="truncate text-lg text-dim">{template.description}</p>
+                            {open && (
+                                <p className="mt-1 text-lg text-dim">{template.description ?? "No description."}</p>
                             )}
                             {/* A thin gold line under the row, centered, 75% wide; shows on hover and while dragged */}
                             <span
@@ -112,8 +130,8 @@ export function TemplateList() {
                                 }`}
                             />
                         </li>
-                    ),
-                )}
+                    );
+                })}
             </ul>
             {scrolls && (
                 <div className="mt-1 flex justify-end px-1" title="Scroll for more">

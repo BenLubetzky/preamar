@@ -66,14 +66,14 @@ In order:
    - **Memory:** the chat and plan are forgotten on a page reload.
 6. **Assistant touch-ups:**
    - **Mic:** speak a chat message, like the mic for descriptions.
-   - **Centered:** move the assistant window to the middle of the screen.
+   - **Centered** (done): the assistant window sits in its own row, centered under Tasks and wider (56rem).
    - **Growing message box:** the chat input wraps to a new line instead of scrolling sideways, grows a few lines, then scrolls.
 7. **Login redesign** (done): an animated pixel night valley behind the page (`features/scene/valley.ts`, the same style as the task list's forest), the logo top-left like the main screen, and a simple boxless form: white text, white inputs, a text-only "log in" button, and the sign-up link above the inputs.
 8. **Sign up** (done): `/signup` uses the same background and design as login.
 9. **Shorter task list:** show about 5 tasks and scroll the rest, like subtasks after 3.
+10. **Template descriptions** (done): a › arrow on each template opens its whole description under it, like the recommendation panel. Arrows in both lists have a bigger click box.
 
 ## To check
 
 - **Deleted repeat copy comes back:** removing a template's daily copy (through the assistant) deleted it, but it showed up again. Likely cause: `create_repeat_tasks()` knows "a copy was made today" only by finding that copy, so once it's deleted, the next run makes a new one.
 - **Failed accept:** an accepted suggestion leaves the plan even if saving it fails.
-- **Clearing a description:** an edit in the plan can't remove a description completely.
