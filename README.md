@@ -72,6 +72,7 @@ In order:
 8. **Sign up** (done): `/signup` uses the same background and design as login.
 9. **Shorter task list** (done): Tasks shows 5 rows and scrolls the rest (scrollbar hidden, small down arrow), like templates after 4.
 10. **Template descriptions** (done): a › arrow on each template opens its whole description under it, like the recommendation panel. Arrows in both lists have a bigger click box.
+11. **Future tasks:** a new window for tasks that should show up later. Each one gets a date you pick, and it appears in the task list only on that date. Touches many parts (database, backend, task list, new window).
 
 ## To check
 

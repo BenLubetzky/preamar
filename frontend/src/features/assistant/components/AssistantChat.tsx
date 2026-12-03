@@ -3,8 +3,9 @@
 // The chat half of the assistant window: the message list and the box to type in.
 // Keeps only the typed text; the messages come from AssistantWindows and a sent message goes up through onSend.
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { ChatMessage } from "../types";
+import { DownArrow } from "@/features/subtasks/components/SubtaskRows";
 import { ScrollArea } from "./ScrollArea";
 
 type Props = {
@@ -22,6 +23,27 @@ export function AssistantChat({ messages, onSend, isPending, isError }: Props) {
     const [input, setInput] = useState("");
     // Points at an empty div after the last message, so we can scroll down to it
     const endRef = useRef<HTMLDivElement>(null);
+    // Points at the message box, so we can set its height
+    const inputRef = useRef<HTMLTextAreaElement>(null);
+    // True while part of the typed text is hidden below the message box's bottom edge
+    const [inputMoreBelow, setInputMoreBelow] = useState(false);
+
+    /** Shows the message box's down arrow when there's more text below its bottom edge (same check as ScrollArea). */
+    function checkInputMore() {
+        const box = inputRef.current;
+        if (!box) return;
+        // -1: rounding can leave half a pixel, which shouldn't count as "more"
+        setInputMoreBelow(box.scrollTop + box.clientHeight < box.scrollHeight - 1);
+    }
+
+    // Each time the text changes, fit the box's height to it (CSS max-h stops it at 4 lines, then it scrolls)
+    useEffect(() => {
+        const box = inputRef.current;
+        if (!box) return;
+        box.style.height = "auto"; // shrink first, so deleting lines makes it smaller again
+        box.style.height = `${box.scrollHeight + 2}px`; // then fit all the text; +2 for the 1px border top and bottom
+        checkInputMore();
+    }, [input]);
 
     // Each time a message is added (or the "thinking" line shows), scroll the list to the bottom
     useEffect(() => {
@@ -35,6 +57,14 @@ export function AssistantChat({ messages, onSend, isPending, isError }: Props) {
         if (!text || isPending) return;
         onSend(text);
         setInput("");
+    }
+
+    /** Sends the message on Enter; Shift+Enter makes a new line instead. */
+    function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault(); // stop the new line
+            e.currentTarget.form?.requestSubmit(); // runs handleSubmit, like pressing Send
+        }
     }
 
     return (
@@ -58,16 +88,28 @@ export function AssistantChat({ messages, onSend, isPending, isError }: Props) {
                 <div ref={endRef} />
             </ScrollArea>
 
-            <form onSubmit={handleSubmit} className="mt-2 flex gap-2">
-                <input
-                    className="field h-8 flex-1 px-2"
+            {/* A grid: row 1 is the box and Send, row 2 is the arrow, centered under the box alone */}
+            <form onSubmit={handleSubmit} className="mt-2 grid grid-cols-[1fr_auto] gap-x-2">
+                {/* The last two classes hide the scrollbar, like the other lists: scrollbar-width for most browsers,
+                    ::-webkit-scrollbar for older Safari */}
+                <textarea
+                    ref={inputRef}
+                    className="field max-h-[86px] resize-none px-2 py-[6px] leading-[18px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    rows={1}
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    onScroll={checkInputMore}
                     placeholder="Message the assistant"
                 />
-                <button type="submit" className="btn h-8 px-3" disabled={isPending}>
+                {/* self-end keeps Send level with the box's bottom as it grows */}
+                <button type="submit" className="btn h-8 self-end px-3" disabled={isPending}>
                     Send
                 </button>
+                {/* invisible (not removed) when there's nothing below, so the window doesn't jump in height */}
+                <div className={`mt-1 flex justify-center ${inputMoreBelow ? "" : "invisible"}`} title="Scroll for more">
+                    <DownArrow />
+                </div>
             </form>
         </div>
     );
