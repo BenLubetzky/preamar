@@ -7,8 +7,10 @@
 // the recommendation opens after minutes state is updated to a number, the add task box opens by clicking the button "+ Add new task", the templates box by the small "templates" button, the scheduled tasks box by the small "scheduled" button next to it.
 // The "AI assistant" button opens AssistantWindows: one window under Tasks with the chat and the plan.
 // A bar fixed at the top right holds "put windows back" and log out.
+// Which windows are open (all but the recommendation panel) comes from useOpenWindows, so it's remembered.
 
 import { useState } from "react";
+import { useOpenWindows } from "@/features/windows/useOpenWindows";
 import { AssistantWindows } from "@/features/assistant/components/AssistantWindows";
 import { LogoutButton } from "@/features/auth/components/LogoutButton";
 import { RecommendationPanel } from "./RecommendationPanel";
@@ -24,12 +26,10 @@ import { ResetWindowsButton } from "@/features/windows/ResetWindowsButton";
 /** Lays out the left, center and right boxes of the main screen. */
 export function HomeLayout() {
     const [minutes, setMinutes] = useState<number | null>(null);
-    const [showAdd, setShowAdd] = useState(false);
-    const [showTemplates, setShowTemplates] = useState(false);
-    const [showScheduled, setShowScheduled] = useState(false);
+    // open.add, open.templates, ...: true = that window is open. Saved in the browser for this user
+    const { open, setWindow, toggleWindow } = useOpenWindows();
     // Goes up on each "put windows back" click; every window watches it and resets its position
     const [resetCount, setResetCount] = useState(0);
-    const [showAssistant, setShowAssistant] = useState(false);
 
     return (
       <div className="min-h-screen p-6 font-pixel text-xl text-ink">
@@ -52,8 +52,8 @@ export function HomeLayout() {
                         <RecommendationPanel key={minutes} minutes={minutes}/>
                     </DraggableWindow>
                 )}
-                {showScheduled && (
-                    <DraggableWindow title="Scheduled tasks" onClose={() => setShowScheduled(false)} resetSignal={resetCount}>
+                {open.scheduled && (
+                    <DraggableWindow title="Scheduled tasks" onClose={() => setWindow("scheduled", false)} resetSignal={resetCount}>
                         <ScheduledList />
                     </DraggableWindow>
                 )}
@@ -64,27 +64,27 @@ export function HomeLayout() {
                     {/* justify-between: free time on the left, the assistant button pushed to the right */}
                     <div className="flex items-start justify-between">
                         <FreeTimeInput onSubmit={setMinutes}/>
-                        <button type="button" className="btn h-8 px-2 text-lg" onClick={() => setShowAssistant(true)}>
+                        <button type="button" className="btn h-8 px-2 text-lg" onClick={() => setWindow("assistant", true)}>
                             AI assistant
                         </button>
                     </div>
                     <div className="mt-3 mb-2 h-px bg-btn" />
                     <TaskList />
-                    <button type="button" className="btn mt-3 h-10 w-full text-2xl" onClick={() => setShowAdd(true)}>
+                    <button type="button" className="btn mt-3 h-10 w-full text-2xl" onClick={() => setWindow("add", true)}>
                         + Add new task
                     </button>
                     <div className="mt-2 flex gap-4">
                         <button
                             type="button"
                             className="cursor-pointer text-lg text-dim hover:text-muted"
-                            onClick={() => setShowTemplates((shown) => !shown)}
+                            onClick={() => toggleWindow("templates")}
                         >
                             templates
                         </button>
                         <button
                             type="button"
                             className="cursor-pointer text-lg text-dim hover:text-muted"
-                            onClick={() => setShowScheduled((shown) => !shown)}
+                            onClick={() => toggleWindow("scheduled")}
                         >
                             scheduled
                         </button>
@@ -95,21 +95,24 @@ export function HomeLayout() {
             {/* The right column: New task on top, Templates under it. Both are in the normal flow,
                 so with New task closed, Templates moves up to the top */}
             <div className="flex flex-col gap-6">
-                {showAdd && (
-                    <DraggableWindow title="New task" onClose={() => setShowAdd(false)} resetSignal={resetCount}>
-                        <AddTaskForm onClose={() => setShowAdd(false)} setShowTemplates={setShowTemplates} />
+                {open.add && (
+                    <DraggableWindow title="New task" onClose={() => setWindow("add", false)} resetSignal={resetCount}>
+                        <AddTaskForm
+                            onClose={() => setWindow("add", false)}
+                            setShowTemplates={(shown) => setWindow("templates", shown)}
+                        />
                     </DraggableWindow>
                 )}
-                {showTemplates && (
-                    <DraggableWindow title="Templates" onClose={() => setShowTemplates(false)} resetSignal={resetCount}>
+                {open.templates && (
+                    <DraggableWindow title="Templates" onClose={() => setWindow("templates", false)} resetSignal={resetCount}>
                         <TemplateList />
                     </DraggableWindow>
                 )}
             </div>
 
             {/* A second grid row: one window under Tasks with the chat and, right of it, the plan */}
-            {showAssistant && (
-                <AssistantWindows onClose={() => setShowAssistant(false)} resetSignal={resetCount} />
+            {open.assistant && (
+                <AssistantWindows onClose={() => setWindow("assistant", false)} resetSignal={resetCount} />
             )}
         </div>
       </div>
