@@ -1,19 +1,25 @@
 "use client";
 
-// The form for editing one task, opened from the task list with the task's current values.
+// The form for editing one task, opened from the task list, Templates or Scheduled tasks with the task's current values.
 // Saves the task and its subtasks together through useUpdateTask() in hooks.ts, which shows the changes right away,
-// then refreshes the task list. The form closes as soon as you save.
+// then refreshes the lists. The form closes as soon as you save.
 
 import { useState, type FormEvent } from "react";
 import { useUpdateTask } from "../hooks";
-import type { Task } from "../types";
+import { lisbonTomorrow } from "../schedule";
+import type { ScheduledTask, Task } from "../types";
 import { EditSubtasksField } from "@/features/subtasks/components/EditSubtasksField";
 import type { SubtaskDraft } from "@/features/subtasks/types";
 import { RepeatDaysField } from "./RepeatDaysField";
 
-/** Lets the user change a task's title, description, subtasks and duration, plus repeat days for a template. */
-export function EditTaskForm({ task, onClose }: { task:Task, onClose: () => void}) {
+/** Lets the user change a task's title, description, subtasks and duration, plus repeat days for a template
+ * and the start date for a scheduled task. */
+export function EditTaskForm({ task, onClose }: { task: Task | ScheduledTask, onClose: () => void}) {
     const updateTask = useUpdateTask();
+    // Only a scheduled task has start_date ("in" checks the object has that field), so only it gets the date field
+    const scheduled = "start_date" in task;
+    // "" = cleared: the task shows up in the task list right away
+    const [startDate, setStartDate] = useState(scheduled ? task.start_date : "");
     const [repeatDays, setRepeatDays] = useState(task.repeat_days);
     const [title, setTitle] = useState(task.title);
     const [description, setDescription] = useState(task.description ?? "");
@@ -39,6 +45,8 @@ export function EditTaskForm({ task, onClose }: { task:Task, onClose: () => void
                         .filter((s) => s.title !== ""),
                     // Only templates can repeat, so a normal task never sends it
                     ...(task.is_template && { repeat_days: repeatDays }),
+                    // Only a scheduled task sends its date; null (cleared) = show up right away
+                    ...(scheduled && { start_date: startDate || null }),
                 },
             },
         );
@@ -69,6 +77,25 @@ export function EditTaskForm({ task, onClose }: { task:Task, onClose: () => void
                 required
             />
             {task.is_template && <RepeatDaysField days={repeatDays} onChange={setRepeatDays} />}
+            {/* Same date field as New task: tomorrow at the earliest, dark calendar, Clear to make it show up now */}
+            {scheduled && (
+                <div className="flex items-center gap-1.5">
+                    <span className="text-lg text-muted">Start on</span>
+                    <input
+                        type="date"
+                        aria-label="Start on"
+                        className="field h-7 px-1.5 [color-scheme:dark]"
+                        min={lisbonTomorrow()}
+                        value={startDate}
+                        onChange={(e) => setStartDate(e.target.value)}
+                    />
+                    {startDate !== "" && (
+                        <button type="button" className="btn-ghost h-7 px-2.5" onClick={() => setStartDate("")}>
+                            Clear
+                        </button>
+                    )}
+                </div>
+            )}
             <div className="flex gap-3">
                 <button type="submit" className="btn h-7 px-3">
                     Save
