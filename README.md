@@ -72,11 +72,11 @@ In order:
 8. **Sign up** (done): `/signup` uses the same background and design as login.
 9. **Shorter task list** (done): Tasks shows 5 rows and scrolls the rest (scrollbar hidden, small down arrow), like templates after 4.
 10. **Template descriptions** (done): a › arrow on each template opens its whole description under it, like the recommendation panel. Arrows in both lists have a bigger click box.
-11. **Future tasks:** a task can get a start date, and it stays hidden until that date (Lisbon time).
+11. **Future tasks** (done): a task can get a start date, and it stays hidden until that date (Lisbon time).
    - **No job:** nothing copies or adds the task later. The endpoints that list tasks (the task list, the recommendation panel, the assistant's task list) skip tasks whose start date is after today, so the task appears on its own once the date arrives.
    - **New task form:** an optional date picker (date only, no time). It starts from tomorrow; past dates can't be picked. A task with a date can't be a template: "save as template" and the repeat days are disabled while a date is picked, and the database refuses a template with a date (a check rule).
    - **Not shown anywhere else:** once a task appears, nothing on it shows that it had a date.
    - **Scheduled tasks window:** a "scheduled" button next to "templates" opens a window (left column, under the recommendation panel) listing the tasks that haven't appeared yet, each with its date and its whole description. Each one can be viewed, edited (including the date) and deleted.
-   - **The assistant** (backend done): sees every unfinished task, scheduled ones included (each with its `start_date`), plus `today`, so it doesn't plan something twice. It can suggest a task for a later date; its prompt has rules for this.
+   - **The assistant:** sees every unfinished task, scheduled ones included (each with its `start_date`), plus `today`, so it doesn't plan something twice. It can suggest a task for a later date; its prompt has rules for this.
    - **Assistant plan:** gets a third section, Scheduled tasks, next to Tasks and Templates. The assistant may give a task in the list a date (postpone it): nothing is copied or deleted, only `start_date` changes, so the task leaves the task list and shows up under Scheduled tasks.
 12. **Login and logout loading:** something about how the first screen loads around logging in and logging out. Details to come when we get here.

@@ -5,8 +5,9 @@
 /* eslint-disable */
 // @ts-nocheck
 
-/** Starts drawing the valley on the canvas and returns a function that stops it. */
-export function startValley(canvas: HTMLCanvasElement): () => void {
+/** Starts drawing the valley on the canvas and returns a function that stops it.
+ *  onReady (optional) is called once, right after the first frame is fully drawn. */
+export function startValley(canvas: HTMLCanvasElement, onReady?: () => void): () => void {
     let raf = 0;
 
     // -------------------
@@ -121,7 +122,9 @@ export function startValley(canvas: HTMLCanvasElement): () => void {
     rock(30,110,5.5,3.2);rock(40,114,3,1.8);rock(22,116,2.2,1.4);
     for(const[px,pb,ph,pd] of PN)pine(px,pb,ph,pd);
     grass(48,92,3,t,2.4,1);grass(108,84,3,t,.5,.8);grass(132,90,3,t,2,.9);grass(76,108,4,t,1,1.4);grass(126,116,5,t,3.1,2);grass(160,116,5,t,1.6,2);grass(52,118,5,t,.9,2.2);flowers(t);
-    firefly(t,100,90,26,0,1);firefly(t+40,150,100,24,2.1,3.7);firefly(t+90,80,108,18,4.2,.6);grade(t)}
+    firefly(t,100,90,26,0,1);firefly(t+40,150,100,24,2.1,3.7);firefly(t+90,80,108,18,4.2,.6);grade(t);
+    // The first frame is on the canvas: tell the page once, then forget the callback so it never runs again
+    if(onReady){onReady();onReady=undefined}}
     raf = requestAnimationFrame(frame)}
     // -------------------
 
