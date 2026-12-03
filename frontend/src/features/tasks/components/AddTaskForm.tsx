@@ -17,10 +17,12 @@ type Props = {
     onClose: () => void;
     /** Opens or closes the Templates box (HomeLayout's state); used to open it when a template is saved. */
     setShowTemplates: (shown: boolean) => void;
+    /** Opens or closes the Scheduled box (HomeLayout's state); used to open it when a scheduled task is saved. */
+    setShowScheduled: (shown: boolean) => void;
 }
 
 /** Lets the user add a new task. */
-export function AddTaskForm({ onClose, setShowTemplates }: Props) {
+export function AddTaskForm({ onClose, setShowTemplates, setShowScheduled }: Props) {
     const createTask = useCreateTask();
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
@@ -35,11 +37,14 @@ export function AddTaskForm({ onClose, setShowTemplates }: Props) {
     // The draft of what's being said right now; shown in the description but not saved.
     const [liveText, setLiveText] = useState("");
 
-    /** Sends the new task to the backend and empties the form on success; a template also opens the Templates box. */
+    /** Sends the new task to the backend and empties the form on success; a template also opens the Templates box,
+     * a scheduled task the Scheduled tasks box. */
     function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
         // Opened right away, not on success: the new template already shows there (useCreateTask's onMutate)
         if (asTemplate || repeats) setShowTemplates(true);
+        // A scheduled task has no instant update, so it shows up in the box once the refetch is back
+        if (scheduled) setShowScheduled(true);
         createTask.mutate(
             {
                 title,

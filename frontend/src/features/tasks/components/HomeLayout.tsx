@@ -100,6 +100,7 @@ export function HomeLayout() {
                         <AddTaskForm
                             onClose={() => setWindow("add", false)}
                             setShowTemplates={(shown) => setWindow("templates", shown)}
+                            setShowScheduled={(shown) => setWindow("scheduled", shown)}
                         />
                     </DraggableWindow>
                 )}
