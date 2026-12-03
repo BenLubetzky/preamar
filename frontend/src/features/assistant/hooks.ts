@@ -4,7 +4,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useCreateTask, useDeleteTask, useUpdateTask } from "@/features/tasks/hooks";
-import type { Task } from "@/features/tasks/types";
+import type { ScheduledTask, Task } from "@/features/tasks/types";
 import { sendAssistantMessage } from "./api";
 import type { PlanItem } from "./types";
 
@@ -22,7 +22,7 @@ export function useAcceptPlanItem() {
     const deleteTask = useDeleteTask();
 
     /** Carries out the item; `task` is the existing task an edit or remove is about. */
-    return function accept(item: PlanItem, task?: Task) {
+    return function accept(item: PlanItem, task?: Task | ScheduledTask) {
         if (item.action === "remove") {
             if (task) deleteTask.mutate(task.id);
             return;
@@ -38,9 +38,13 @@ export function useAcceptPlanItem() {
         const subtaskTitles = item.subtasks ?? task?.subtasks.map((s) => s.title) ?? [];
         // Only templates can repeat
         const repeatDays = isTemplate ? (item.repeat_days ?? task?.repeat_days ?? []) : [];
+        // Only normal tasks can have a date. null = right away on an add, leave the date alone on an edit
+        const startDate = isTemplate ? null : item.start_date;
 
         if (item.action === "add") {
-            createTask.mutate({ ...fields, subtasks: subtaskTitles, is_template: isTemplate, repeat_days: repeatDays });
+            createTask.mutate({
+                ...fields, subtasks: subtaskTitles, is_template: isTemplate, repeat_days: repeatDays, start_date: startDate,
+            });
             return;
         }
 
@@ -53,6 +57,8 @@ export function useAcceptPlanItem() {
                     // any other title becomes a new subtask
                     subtasks: subtaskTitles.map((title) => ({ id: task.subtasks.find((s) => s.title === title)?.id, title })),
                     ...(isTemplate && { repeat_days: repeatDays }),
+                    // Sent only when there's a date, so a null never wipes a scheduled task's date
+                    ...(startDate !== null && { start_date: startDate }),
                 },
             });
         }

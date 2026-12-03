@@ -8,19 +8,21 @@ import { useState, type FormEvent } from "react";
 import { EditSubtasksField } from "@/features/subtasks/components/EditSubtasksField";
 import type { SubtaskDraft } from "@/features/subtasks/types";
 import { RepeatDaysField } from "@/features/tasks/components/RepeatDaysField";
-import type { Task } from "@/features/tasks/types";
+import { lisbonTomorrow, startDateOf } from "@/features/tasks/schedule";
+import type { ScheduledTask, Task } from "@/features/tasks/types";
 import type { PlanItem } from "../types";
 
 type Props = {
     item: PlanItem;
     /** The task an edit is about, from the task cache; undefined for an add. */
-    currentTask?: Task;
+    currentTask?: Task | ScheduledTask;
     /** Called with the changed item when the user saves. */
     onSave: (item: PlanItem) => void;
     onCancel: () => void;
 };
 
-/** Lets the user change a suggestion's title, description, minutes, subtasks and (templates) repeat days. */
+/** Lets the user change a suggestion's title, description, minutes, subtasks, and repeat days (templates)
+ * or start date (normal tasks). */
 export function PlanItemEditor({ item, currentTask, onSave, onCancel }: Props) {
     // Each box starts with GPT's value, or the existing task's where GPT left it null (??)
     const [title, setTitle] = useState(item.title ?? currentTask?.title ?? "");
@@ -31,6 +33,8 @@ export function PlanItemEditor({ item, currentTask, onSave, onCancel }: Props) {
         (item.subtasks ?? currentTask?.subtasks.map((s) => s.title) ?? []).map((title) => ({ title })),
     );
     const [repeatDays, setRepeatDays] = useState(item.repeat_days ?? currentTask?.repeat_days ?? []);
+    // "" = no date
+    const [startDate, setStartDate] = useState(item.start_date ?? startDateOf(currentTask) ?? "");
 
     /** Hands the item up with what's in the boxes. */
     function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -44,6 +48,8 @@ export function PlanItemEditor({ item, currentTask, onSave, onCancel }: Props) {
             subtasks: subtasks.map((s) => s.title.trim()).filter((t) => t !== ""),
             // Only templates can repeat. Sorted, so the same days in another order don't look changed
             repeat_days: item.kind === "template" ? [...repeatDays].sort((a, b) => a - b) : null,
+            // Only normal tasks can have a date
+            start_date: item.kind === "task" ? startDate || null : null,
         });
     }
 
@@ -73,6 +79,25 @@ export function PlanItemEditor({ item, currentTask, onSave, onCancel }: Props) {
                 required
             />
             {item.kind === "template" && <RepeatDaysField days={repeatDays} onChange={setRepeatDays} />}
+            {/* Same date field as New task: tomorrow at the earliest, dark calendar, Clear for no date */}
+            {item.kind === "task" && (
+                <div className="flex items-center gap-1.5">
+                    <span className="text-base text-muted">Start on</span>
+                    <input
+                        type="date"
+                        aria-label="Start on"
+                        className="field h-7 px-1.5 [color-scheme:dark]"
+                        min={lisbonTomorrow()}
+                        value={startDate}
+                        onChange={(e) => setStartDate(e.target.value)}
+                    />
+                    {startDate !== "" && (
+                        <button type="button" className="btn-ghost h-7 px-2.5" onClick={() => setStartDate("")}>
+                            Clear
+                        </button>
+                    )}
+                </div>
+            )}
             <div className="flex gap-3">
                 <button type="submit" className="btn h-7 px-3">
                     Save

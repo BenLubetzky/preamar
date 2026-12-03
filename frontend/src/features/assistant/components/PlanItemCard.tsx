@@ -5,14 +5,15 @@
 // Keeps only whether its editor is open; changes go up to AssistantWindows.
 
 import { useState, type ReactNode } from "react";
-import type { Task } from "@/features/tasks/types";
+import { formatStartDate, startDateOf } from "@/features/tasks/schedule";
+import type { ScheduledTask, Task } from "@/features/tasks/types";
 import type { PlanItem } from "../types";
 import { PlanItemEditor } from "./PlanItemEditor";
 
 type Props = {
     item: PlanItem;
     /** The task an edit or remove is about, from the task cache; undefined for an add. */
-    currentTask?: Task;
+    currentTask?: Task | ScheduledTask;
     /** False when the item can't be carried out (e.g. its task no longer exists), which disables accept. */
     canAccept: boolean;
     /** Carries out the item and takes it off the plan. */
@@ -45,6 +46,7 @@ export function PlanItemCard({ item, currentTask, canAccept, onAccept, onChange,
     const minutes = item.duration_minutes ?? currentTask?.duration_minutes ?? null;
     const subtasks = item.subtasks ?? currentTask?.subtasks.map((s) => s.title) ?? [];
     const repeatDays = item.repeat_days ?? currentTask?.repeat_days ?? [];
+    const startDate = item.start_date ?? startDateOf(currentTask);
 
     /** Whether this is an edit and the value differs from the existing task's (JSON.stringify compares lists by contents). */
     function isChanged(value: unknown, existing: unknown) {
@@ -119,6 +121,11 @@ export function PlanItemCard({ item, currentTask, canAccept, onAccept, onChange,
                     {repeatDays.length > 0 && (
                         <Field changed={isChanged(repeatDays, currentTask?.repeat_days)} normal="text-muted">
                             every {repeatDays.map((day) => DAY_NAMES[day]).join(", ")}
+                        </Field>
+                    )}
+                    {startDate && (
+                        <Field changed={isChanged(startDate, startDateOf(currentTask))} normal="text-accent">
+                            starts {formatStartDate(startDate)}
                         </Field>
                     )}
                 </>

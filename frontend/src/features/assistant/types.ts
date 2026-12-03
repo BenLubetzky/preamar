@@ -15,6 +15,8 @@ export type PlanItem = {
     subtasks: string[] | null;
     /** 0 = Sunday ... 6 = Saturday. */
     repeat_days: number[] | null;
+    /** Normal tasks only: the day it first shows up, "YYYY-MM-DD"; null = right away (add) or unchanged (edit). */
+    start_date: string | null;
 };
 
 /** What we send with each chat message (AssistantRequest). */

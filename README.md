@@ -78,5 +78,5 @@ In order:
    - **Not shown anywhere else:** once a task appears, nothing on it shows that it had a date.
    - **Scheduled tasks window:** a "scheduled" button next to "templates" opens a window (left column, under the recommendation panel) listing the tasks that haven't appeared yet, each with its date and its whole description. Each one can be viewed, edited (including the date) and deleted.
    - **The assistant** (backend done): sees every unfinished task, scheduled ones included (each with its `start_date`), plus `today`, so it doesn't plan something twice. It can suggest a task for a later date; its prompt has rules for this.
-   - **Assistant plan:** gets a third section, Scheduled tasks, next to Tasks and Templates.
+   - **Assistant plan:** gets a third section, Scheduled tasks, next to Tasks and Templates. The assistant may give a task in the list a date (postpone it): nothing is copied or deleted, only `start_date` changes, so the task leaves the task list and shows up under Scheduled tasks.
 12. **Login and logout loading:** something about how the first screen loads around logging in and logging out. Details to come when we get here.

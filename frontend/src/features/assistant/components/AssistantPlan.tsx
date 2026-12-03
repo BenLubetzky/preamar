@@ -1,10 +1,11 @@
 "use client";
 
-// The plan half of the assistant window: the suggestions, split into a Tasks and a Templates section,
+// The plan half of the assistant window: the suggestions, split into Tasks, Scheduled tasks and Templates sections,
 // with Accept all. The plan comes from AssistantWindows; the tasks that edits/removes are about come from the task cache.
 
-import { useTasks, useTemplates } from "@/features/tasks/hooks";
-import type { Task } from "@/features/tasks/types";
+import { useScheduledTasks, useTasks, useTemplates } from "@/features/tasks/hooks";
+import { startDateOf } from "@/features/tasks/schedule";
+import type { ScheduledTask, Task } from "@/features/tasks/types";
 import { useAcceptPlanItem } from "../hooks";
 import type { PlanItem } from "../types";
 import { PlanItemCard } from "./PlanItemCard";
@@ -20,19 +21,23 @@ type Props = {
 
 /** Whether an item can be carried out: an add needs a title and minutes, an edit or remove needs its task,
  *  and a repeating template's daily copy can't be edited (the backend refuses it). */
-function canAccept(item: PlanItem, task?: Task) {
+function canAccept(item: PlanItem, task?: Task | ScheduledTask) {
     if (item.action === "add") return Boolean(item.title) && item.duration_minutes != null;
     if (!task) return false;
     return item.action === "remove" || task.template_id === null;
 }
 
-/** Lists the plan's suggestions, split into Tasks and Templates. */
+/** Lists the plan's suggestions, split into Tasks, Scheduled tasks and Templates. */
 export function AssistantPlan({ plan, onChange, onRemove }: Props) {
     const { data: tasks = [] } = useTasks();
     const { data: templates = [] } = useTemplates();
+    const { data: scheduled = [] } = useScheduledTasks();
     const accept = useAcceptPlanItem();
-    // id -> task, so an edit or remove can show (and change) the whole task it's about
-    const tasksById = new Map([...tasks, ...templates].map((task) => [task.id, task]));
+    // id -> task, so an edit or remove can show (and change) the whole task it's about.
+    // The <...> says what the Map holds, since scheduled tasks carry a start_date and the others don't
+    const tasksById = new Map<string, Task | ScheduledTask>(
+        [...tasks, ...templates, ...scheduled].map((task) => [task.id, task]),
+    );
 
     /** The existing task an item is about, if any. */
     function taskOf(item: PlanItem) {
@@ -42,8 +47,14 @@ export function AssistantPlan({ plan, onChange, onRemove }: Props) {
     // Keep each item's position in the whole plan: the sections are filtered, but changes go by that position
     const numbered = plan.map((item, index) => ({ item, index }));
     const acceptable = numbered.filter(({ item }) => canAccept(item, taskOf(item)));
+    /** Whether the task, as the plan leaves it, has a start date: the item's own, or its existing task's. */
+    function isScheduled(item: PlanItem) {
+        return item.kind === "task" && (item.start_date ?? startDateOf(taskOf(item))) !== null;
+    }
+
     const sections = [
-        { name: "Tasks", entries: numbered.filter(({ item }) => item.kind === "task") },
+        { name: "Tasks", entries: numbered.filter(({ item }) => item.kind === "task" && !isScheduled(item)) },
+        { name: "Scheduled tasks", entries: numbered.filter(({ item }) => isScheduled(item)) },
         { name: "Templates", entries: numbered.filter(({ item }) => item.kind === "template") },
     ];
 
@@ -75,7 +86,7 @@ export function AssistantPlan({ plan, onChange, onRemove }: Props) {
                 {sections
                     .filter((section) => section.entries.length > 0)
                     .map((section, i) => (
-                        // Every section after the first gets a thick line above it, so Tasks and Templates are clearly apart
+                        // Every section after the first gets a thick line above it, so the sections are clearly apart
                         <div key={section.name} className={i > 0 ? "mt-4 border-t-2 border-line pt-3" : ""}>
                             {/* A big heading with a thin line under it, and how many suggestions are in the section */}
                             <h4 className="border-b border-line pb-1 text-2xl text-accent">
