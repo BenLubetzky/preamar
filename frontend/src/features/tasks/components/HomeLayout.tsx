@@ -1,9 +1,10 @@
 "use client";
 
-// The main screen's draggable windows: recommendations (left), tasks (center), new task above templates (right).
+// The main screen's draggable windows: recommendations above scheduled tasks (left), tasks (center),
+// new task above templates (right).
 // It only places existing components; each one fetches its own data through hooks.ts.
 // Holds the free minutes given by the user. The center box is always present,
-// the recommendation opens after minutes state is updated to a number, the add task box opens by clicking the button "+ Add new task", the templates box by the small "templates" button.
+// the recommendation opens after minutes state is updated to a number, the add task box opens by clicking the button "+ Add new task", the templates box by the small "templates" button, the scheduled tasks box by the small "scheduled" button next to it.
 // The "AI assistant" button opens AssistantWindows: one window under Tasks with the chat and the plan.
 // A bar fixed at the top right holds "put windows back" and log out.
 
@@ -16,6 +17,7 @@ import { AddTaskForm } from "./AddTaskForm";
 import { FreeTimeInput } from "./FreeTimeInput";
 import { DraggableWindow } from "@/features/windows/DraggableWindow";
 import { TemplateList } from "./TemplateList";
+import { ScheduledList } from "./ScheduledList";
 import { TemplateDropZone } from "./TemplateDropZone";
 import { ResetWindowsButton } from "@/features/windows/ResetWindowsButton";
 
@@ -24,6 +26,7 @@ export function HomeLayout() {
     const [minutes, setMinutes] = useState<number | null>(null);
     const [showAdd, setShowAdd] = useState(false);
     const [showTemplates, setShowTemplates] = useState(false);
+    const [showScheduled, setShowScheduled] = useState(false);
     // Goes up on each "put windows back" click; every window watches it and resets its position
     const [resetCount, setResetCount] = useState(0);
     const [showAssistant, setShowAssistant] = useState(false);
@@ -41,11 +44,17 @@ export function HomeLayout() {
         {/* isolate: the windows' z-indexes only compete with each other inside this box, so however high
             they climb, they can never cover the top-right bar */}
         <div className="isolate mt-6 grid grid-cols-[24rem_26rem_24rem] items-start justify-center gap-6">
-            {/* The left column: just the recommendation panel */}
-            <div>
+            {/* The left column: the recommendation panel, Scheduled tasks under it. Both are in the normal flow,
+                so with the recommendation panel closed, Scheduled tasks moves up to the top */}
+            <div className="flex flex-col gap-6">
                 {minutes != null && (
                     <DraggableWindow title="What fits" onClose={() => setMinutes(null)} resetSignal={resetCount}>
                         <RecommendationPanel key={minutes} minutes={minutes}/>
+                    </DraggableWindow>
+                )}
+                {showScheduled && (
+                    <DraggableWindow title="Scheduled tasks" onClose={() => setShowScheduled(false)} resetSignal={resetCount}>
+                        <ScheduledList />
                     </DraggableWindow>
                 )}
             </div>
@@ -64,13 +73,22 @@ export function HomeLayout() {
                     <button type="button" className="btn mt-3 h-10 w-full text-2xl" onClick={() => setShowAdd(true)}>
                         + Add new task
                     </button>
-                    <button
-                        type="button"
-                        className="mt-2 cursor-pointer text-lg text-dim hover:text-muted"
-                        onClick={() => setShowTemplates((shown) => !shown)}
-                    >
-                        templates
-                    </button>
+                    <div className="mt-2 flex gap-4">
+                        <button
+                            type="button"
+                            className="cursor-pointer text-lg text-dim hover:text-muted"
+                            onClick={() => setShowTemplates((shown) => !shown)}
+                        >
+                            templates
+                        </button>
+                        <button
+                            type="button"
+                            className="cursor-pointer text-lg text-dim hover:text-muted"
+                            onClick={() => setShowScheduled((shown) => !shown)}
+                        >
+                            scheduled
+                        </button>
+                    </div>
                 </TemplateDropZone>
             </DraggableWindow>
 

@@ -3,7 +3,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-    createTask, getTasks, getTemplates, copyTask, deleteTask, markTaskDone, markTaskUndone, updateTask, getRecommendation,
+    createTask, getTasks, getTemplates, getScheduledTasks, copyTask, deleteTask, markTaskDone, markTaskUndone, updateTask, getRecommendation,
 } from "./api";
 import type { Task, TaskCreate, TaskUpdate } from "./types";
 
@@ -37,6 +37,14 @@ export function useTasks() {
 export function useTemplates() {
     // The key starts with TASKS_KEY, so every hook below that refreshes "tasks" refreshes this too.
     return useQuery({ queryKey: [...TASKS_KEY, "templates"], queryFn: getTemplates });
+}
+
+
+/** Gets the user's scheduled tasks (from the cache, or from the backend if needed). */
+export function useScheduledTasks() {
+    // Starts with TASKS_KEY like the templates, so creating, editing or deleting any task refreshes it too,
+    // and useDeleteTask's instant removal reaches it
+    return useQuery({ queryKey: [...TASKS_KEY, "scheduled"], queryFn: getScheduledTasks });
 }
 
 

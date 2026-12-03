@@ -19,6 +19,13 @@ export type Task = {
     subtasks: Subtask[];
 };
 
+/** One scheduled task as the backend sends it (TaskScheduledRead): a Task plus the day it shows up. */
+// & joins two types: everything in Task, plus start_date
+export type ScheduledTask = Task & {
+    /** "YYYY-MM-DD", always after today (Lisbon time). */
+    start_date: string;
+};
+
 /** What we send to create a task (TaskCreate) */
 export type TaskCreate = {
     title: string;

@@ -2,7 +2,7 @@
 // Everything goes through apiFetch (src/core/api-client.ts), which adds the token.
 
 import { apiFetch } from "@/core/api-client";
-import type { Task, TaskCreate, TaskUpdate } from "./types";
+import type { ScheduledTask, Task, TaskCreate, TaskUpdate } from "./types";
 
 /** Gets the user's normal tasks (no templates), oldest first. */
 export function getTasks(){
@@ -14,6 +14,12 @@ export function getTasks(){
 /** Gets the user's templates, oldest first. */
 export function getTemplates() {
     return apiFetch<Task[]>("/tasks?templates=true");
+}
+
+
+/** Gets the user's scheduled tasks (their start date hasn't come yet), soonest first. */
+export function getScheduledTasks() {
+    return apiFetch<ScheduledTask[]>("/tasks/scheduled");
 }
 
 
