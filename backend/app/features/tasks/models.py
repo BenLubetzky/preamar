@@ -2,9 +2,9 @@
 # Each row belongs to a user through user_id (points at the users table)
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import ARRAY, CheckConstraint, DateTime, ForeignKey, SmallInteger, false, func
+from sqlalchemy import ARRAY, CheckConstraint, Date, DateTime, ForeignKey, SmallInteger, false, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import TYPE_CHECKING
 
@@ -17,9 +17,11 @@ import app.features.users.models # noqa: F401
 
 class Task(Base):
     __tablename__ = "tasks"
-    # A rule the database itself enforces: only a template can have repeat days.
+    # Rules the database itself enforces: only a template can have repeat days,
+    # and a template can't have a start date.
     __table_args__ = (
         CheckConstraint("cardinality(repeat_days) = 0 OR is_template", name="repeat_only_templates"),
+        CheckConstraint("start_date IS NULL OR NOT is_template", name="start_date_not_templates"),
     )
 
     id:Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -37,6 +39,9 @@ class Task(Base):
     # On a copy made by the repeat job: the template it came from, so the job knows a copy already exists.
     # SET NULL: deleting the template keeps its copies, they just stop pointing at it.
     template_id:Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tasks.id", ondelete="SET NULL"))
+    # Normal tasks only: the day (Lisbon time) the task first shows up; until then it's a scheduled task.
+    # Date only, no time. None = shows up right away.
+    start_date:Mapped[date | None] = mapped_column(Date)
     created_at:Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     subtasks: Mapped[list["Subtask"]] = relationship(
         order_by="Subtask.created_at", cascade="all, delete-orphan", passive_deletes=True

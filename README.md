@@ -59,22 +59,23 @@ In order:
    - **Always a template:** a task with repeat days is saved as a template and edited only in Templates. The database enforces it (a check rule). Saving a template opens the Templates box.
    - **Daily copies:** an hourly pg_cron job runs the database function `create_repeat_tasks()`. On a template's day (Lisbon time) it adds a normal copy of it, with its subtasks, to the task list. It skips the template if a copy is still unfinished or was already made today. The backend also runs it right after a repeating template is saved, so today's copy shows up at once.
    - **Copies:** a copy points at its template (`template_id`) and can't be edited. Once done, it's deleted after 24 hours like any task.
-5. **AI assistant** (built, needs its first run): the "AI assistant" button, to the right of "Got free time?", opens one movable window under Tasks: the chat on the left, the plan on the right.
+5. **AI assistant** (done): the "AI assistant" button, to the right of "Got free time?", opens one movable window under Tasks: the chat on the left, the plan on the right.
    - **GPT:** the backend calls OpenAI's Responses API (model from `MODEL` in `backend/.env`). Each message sends the user's message, their unfinished tasks and templates (read from the database by the backend) and `user_plan`, the plan as it is on screen. `previous_response_id` lets OpenAI keep the conversation, so the chat isn't resent.
    - **Plan:** GPT returns a reply plus `ai_plan`, which becomes the new `user_plan`. Suggestions sit in Tasks and Templates sections, each in a box tinted green (add), amber (edit) or red (remove). An edit shows the whole task; fields it changes get a red "(CHANGED)" tag and orange italic.
    - **Buttons:** accept, edit (pre-filled, title and minutes required) and dismiss on each suggestion, plus Accept all. Accepting goes through the normal task hooks; the assistant itself never changes data.
    - **Memory:** the chat and plan are forgotten on a page reload.
-6. **Assistant touch-ups:**
-   - **Mic:** speak a chat message, like the mic for descriptions.
+6. **Assistant touch-ups** (done):
+   - **Mic** (done): speak a chat message, like the mic for descriptions. The mic sits next to Send; the spoken draft shows in the box until the phrase is finished.
    - **Centered** (done): the assistant window sits in its own row, centered under Tasks and wider (56rem).
    - **Growing message box** (done): the chat input wraps to a new line instead of scrolling sideways and grows up to 4 lines, then scrolls (scrollbar hidden, small down arrow) like the other lists. Enter sends, Shift+Enter adds a new line.
 7. **Login redesign** (done): an animated pixel night valley behind the page (`features/scene/valley.ts`, the same style as the task list's forest), the logo top-left like the main screen, and a simple boxless form: white text, white inputs, a text-only "log in" button, and the sign-up link above the inputs.
 8. **Sign up** (done): `/signup` uses the same background and design as login.
 9. **Shorter task list** (done): Tasks shows 5 rows and scrolls the rest (scrollbar hidden, small down arrow), like templates after 4.
 10. **Template descriptions** (done): a › arrow on each template opens its whole description under it, like the recommendation panel. Arrows in both lists have a bigger click box.
-11. **Future tasks:** a new window for tasks that should show up later. Each one gets a date you pick, and it appears in the task list only on that date. Touches many parts (database, backend, task list, new window).
-
-## To check
-
-- **Deleted repeat copy comes back:** removing a template's daily copy (through the assistant) deleted it, but it showed up again. Likely cause: `create_repeat_tasks()` knows "a copy was made today" only by finding that copy, so once it's deleted, the next run makes a new one.
-- **Failed accept:** an accepted suggestion leaves the plan even if saving it fails.
+11. **Future tasks:** a task can get a start date, and it stays hidden until that date (Lisbon time).
+   - **No job:** nothing copies or adds the task later. The endpoints that list tasks (the task list, the recommendation panel, the assistant's task list) skip tasks whose start date is after today, so the task appears on its own once the date arrives.
+   - **New task form:** an optional date picker (date only, no time). It starts from tomorrow; past dates can't be picked. A task with a date can't be a template: "save as template" and the repeat days are disabled while a date is picked, and the database refuses a template with a date (a check rule).
+   - **Not shown anywhere else:** once a task appears, nothing on it shows that it had a date.
+   - **Scheduled tasks window:** a "Scheduled tasks" button next to Templates opens a window listing the tasks that haven't appeared yet, each with its date and its whole description. Each one can be viewed, edited (including the date) and deleted.
+   - **The assistant:** sees the scheduled tasks as their own list and can suggest a task for a later date. Its prompt gets a few rules for this (to decide when we get there).
+12. **Login and logout loading:** something about how the first screen loads around logging in and logging out. Details to come when we get here.
