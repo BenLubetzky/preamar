@@ -10,10 +10,12 @@ import { useDictation } from "../useDictation";
 type Props = {
     onText: (text: string) => void;
     onLiveText: (text: string) => void;
+    /** Extra classes for where the button sits (e.g. a height to match the buttons next to it). */
+    className?: string;
 };
 
 /** Turns the mic on and off; hidden when the browser can't record the mic. */
-export function MicButton({ onText, onLiveText }: Props) {
+export function MicButton({ onText, onLiveText, className = "" }: Props) {
     const { supported, listening, start, stop } = useDictation(onText, onLiveText);
 
     if (!supported) return null;
@@ -21,7 +23,7 @@ export function MicButton({ onText, onLiveText }: Props) {
     return (
         <button
             type="button"
-            className="btn px-2 text-base"
+            className={`btn px-2 text-base ${className}`}
             onClick={listening ? stop : start}
         >
             {listening ? "■ stop" : "● mic"}

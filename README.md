@@ -67,7 +67,7 @@ In order:
 6. **Assistant touch-ups:**
    - **Mic:** speak a chat message, like the mic for descriptions.
    - **Centered** (done): the assistant window sits in its own row, centered under Tasks and wider (56rem).
-   - **Growing message box:** the chat input wraps to a new line instead of scrolling sideways, grows a few lines, then scrolls.
+   - **Growing message box** (done): the chat input wraps to a new line instead of scrolling sideways and grows up to 4 lines, then scrolls (scrollbar hidden, small down arrow) like the other lists. Enter sends, Shift+Enter adds a new line.
 7. **Login redesign** (done): an animated pixel night valley behind the page (`features/scene/valley.ts`, the same style as the task list's forest), the logo top-left like the main screen, and a simple boxless form: white text, white inputs, a text-only "log in" button, and the sign-up link above the inputs.
 8. **Sign up** (done): `/signup` uses the same background and design as login.
 9. **Shorter task list** (done): Tasks shows 5 rows and scrolls the rest (scrollbar hidden, small down arrow), like templates after 4.

@@ -1,11 +1,14 @@
 "use client";
 
 // The chat half of the assistant window: the message list and the box to type in.
-// Keeps only the typed text; the messages come from AssistantWindows and a sent message goes up through onSend.
+// Keeps only the typed (or spoken, through MicButton) text; the messages come from AssistantWindows
+// and a sent message goes up through onSend.
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { ChatMessage } from "../types";
 import { DownArrow } from "@/features/subtasks/components/SubtaskRows";
+import { MicButton } from "@/features/voice/components/MicButton";
+import { joinWords } from "@/features/voice/joinWords";
 import { ScrollArea } from "./ScrollArea";
 
 type Props = {
@@ -21,6 +24,8 @@ type Props = {
 /** Shows the conversation and lets the user send a new message. */
 export function AssistantChat({ messages, onSend, isPending, isError }: Props) {
     const [input, setInput] = useState("");
+    // The draft of what's being said right now; shown in the box but not sent
+    const [liveText, setLiveText] = useState("");
     // Points at an empty div after the last message, so we can scroll down to it
     const endRef = useRef<HTMLDivElement>(null);
     // Points at the message box, so we can set its height
@@ -36,14 +41,15 @@ export function AssistantChat({ messages, onSend, isPending, isError }: Props) {
         setInputMoreBelow(box.scrollTop + box.clientHeight < box.scrollHeight - 1);
     }
 
-    // Each time the text changes, fit the box's height to it (CSS max-h stops it at 4 lines, then it scrolls)
+    // Each time the text (typed or a spoken draft) changes, fit the box's height to it
+    // (CSS max-h stops it at 4 lines, then it scrolls)
     useEffect(() => {
         const box = inputRef.current;
         if (!box) return;
         box.style.height = "auto"; // shrink first, so deleting lines makes it smaller again
         box.style.height = `${box.scrollHeight + 2}px`; // then fit all the text; +2 for the 1px border top and bottom
         checkInputMore();
-    }, [input]);
+    }, [input, liveText]);
 
     // Each time a message is added (or the "thinking" line shows), scroll the list to the bottom
     useEffect(() => {
@@ -65,6 +71,11 @@ export function AssistantChat({ messages, onSend, isPending, isError }: Props) {
             e.preventDefault(); // stop the new line
             e.currentTarget.form?.requestSubmit(); // runs handleSubmit, like pressing Send
         }
+    }
+
+    /** Adds a finished spoken phrase to the end of the message, with a space between. */
+    function addSpokenText(text: string) {
+        setInput((prev) => joinWords(prev, text));
     }
 
     return (
@@ -96,16 +107,22 @@ export function AssistantChat({ messages, onSend, isPending, isError }: Props) {
                     ref={inputRef}
                     className="field max-h-[86px] resize-none px-2 py-[6px] leading-[18px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                     rows={1}
-                    value={input}
+                    // Shows the typed message plus the spoken draft at its end. Locked while a draft shows,
+                    // so typing can't mix the draft into the typed text.
+                    value={joinWords(input, liveText)}
                     onChange={(e) => setInput(e.target.value)}
+                    readOnly={liveText !== ""}
                     onKeyDown={handleKeyDown}
                     onScroll={checkInputMore}
                     placeholder="Message the assistant"
                 />
-                {/* self-end keeps Send level with the box's bottom as it grows */}
-                <button type="submit" className="btn h-8 self-end px-3" disabled={isPending}>
-                    Send
-                </button>
+                {/* The mic and Send share one grid cell; self-end keeps them level with the box's bottom as it grows */}
+                <div className="flex gap-2 self-end">
+                    <MicButton onText={addSpokenText} onLiveText={setLiveText} className="h-8" />
+                    <button type="submit" className="btn h-8 px-3" disabled={isPending}>
+                        Send
+                    </button>
+                </div>
                 {/* invisible (not removed) when there's nothing below, so the window doesn't jump in height */}
                 <div className={`mt-1 flex justify-center ${inputMoreBelow ? "" : "invisible"}`} title="Scroll for more">
                     <DownArrow />

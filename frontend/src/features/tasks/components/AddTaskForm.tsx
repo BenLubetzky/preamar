@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 import { useCreateTask } from "../hooks";
 import { NewSubtasksField } from "@/features/subtasks/components/NewSubtasksField";
 import { MicButton } from "@/features/voice/components/MicButton";
+import { joinWords } from "@/features/voice/joinWords";
 import { RepeatDaysField } from "./RepeatDaysField";
 
 type Props = {
@@ -15,11 +16,6 @@ type Props = {
     onClose: () => void;
     /** Opens or closes the Templates box (HomeLayout's state); used to open it when a template is saved. */
     setShowTemplates: (shown: boolean) => void;
-}
-
-/** Puts two pieces of text together with a space between, skipping the space if either is empty. */
-function joinWords(first: string, second: string) {
-    return first && second ? first + " " + second : first + second;
 }
 
 /** Lets the user add a new task. */
