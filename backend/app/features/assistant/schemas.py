@@ -2,6 +2,7 @@
 # The user's tasks aren't in here - the router reads them from the database itself.
 
 import uuid
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -21,6 +22,8 @@ class PlanItem(BaseModel):
     # The full subtask list after the change, as titles
     subtasks: list[str] | None
     repeat_days: list[int] | None
+    # Normal tasks only: the day the task first shows up ("YYYY-MM-DD"); None = right away or not changed
+    start_date: date | None
 
 
 class AssistantRequest(BaseModel):

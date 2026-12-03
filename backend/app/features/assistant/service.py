@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.features.assistant.schemas import AiOutput, AssistantRequest, AssistantResponse
 from app.features.tasks.models import Task
+from app.features.tasks.schedule import lisbon_today
 
 load_dotenv()
 
@@ -26,7 +27,8 @@ MODEL = os.environ["MODEL"]
 # so they're sent with every message.
 INSTRUCTIONS = """
 You help the user organise their tasks and templates in a task app.
-Each message gives you their current tasks and templates, their current plan (user_plan) and their message.
+Each message gives you today's date (today), their current tasks and templates, their current plan (user_plan)
+and their message.
 
 Reply in a short, friendly way, and return the full updated plan as ai_plan:
 - Keep user_plan's items unless the user asks to change or drop them; the user may have edited them.
@@ -37,6 +39,10 @@ Reply in a short, friendly way, and return the full updated plan as ai_plan:
 - repeat_days are weekdays, 0 = Sunday ... 6 = Saturday, and only templates can have them.
 - Never edit a task with repeat_copy true; suggest editing its template instead.
 - Only use ids from the tasks you were given.
+- A task whose start_date is after today is scheduled: it isn't in the user's task list yet and shows up on that date.
+- Before suggesting a new task, check the scheduled tasks too, so you don't plan something that's already planned.
+- start_date ("YYYY-MM-DD") is only for kind "task", never templates, and must be after today.
+  Use it when the user wants something done later. null = shows up right away (on an edit: leave the date alone).
 """.strip()
 
 
@@ -62,6 +68,8 @@ def load_tasks_for_ai(user_id: uuid.UUID, db: Session) -> list[dict]:
             "repeat_days": task.repeat_days,
             # A daily copy of a repeating template; the app doesn't allow editing it
             "repeat_copy": task.template_id is not None,
+            # isoformat() writes a date as "YYYY-MM-DD" (json.dumps can't write a date object); None = no date
+            "start_date": task.start_date.isoformat() if task.start_date else None,
         }
         for task in tasks
     ]
@@ -70,6 +78,9 @@ def load_tasks_for_ai(user_id: uuid.UUID, db: Session) -> list[dict]:
 def ask_assistant(request: AssistantRequest, user_id: uuid.UUID, db: Session) -> AssistantResponse:
     """Send the user's message, tasks and user_plan to GPT and return its reply and ai_plan."""
     context = {
+        # Lisbon's date, worked out by the database (db.scalar runs lisbon_today() and returns the one value),
+        # so GPT can tell which tasks are scheduled
+        "today": db.scalar(select(lisbon_today())).isoformat(),
         "tasks": load_tasks_for_ai(user_id, db),
         # mode="json" turns UUIDs into strings so json.dumps can write them
         "user_plan": [item.model_dump(mode="json") for item in request.user_plan],
