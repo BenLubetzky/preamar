@@ -28,6 +28,8 @@ export type TaskCreate = {
     is_template?: boolean;
     /** Not empty = the backend saves the task as a template. */
     repeat_days?: number[];
+    /** The day the task first shows up, "YYYY-MM-DD". Empty = right away. Not allowed on a template. */
+    start_date?: string | null;
 }
 
 /** What we send to edit a task: only the fields that changed (TaskUpdate). */

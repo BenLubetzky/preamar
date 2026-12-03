@@ -10,6 +10,7 @@ import { NewSubtasksField } from "@/features/subtasks/components/NewSubtasksFiel
 import { MicButton } from "@/features/voice/components/MicButton";
 import { joinWords } from "@/features/voice/joinWords";
 import { RepeatDaysField } from "./RepeatDaysField";
+import { lisbonTomorrow } from "../schedule";
 
 type Props = {
     /** Closes the New task box. */
@@ -28,6 +29,9 @@ export function AddTaskForm({ onClose, setShowTemplates }: Props) {
     const [asTemplate, setAsTemplate] = useState(false);
     const [repeatDays, setRepeatDays] = useState<number[]>([]);
     const repeats = repeatDays.length > 0;
+    // The day the task first shows up, "YYYY-MM-DD"; "" = right away
+    const [startDate, setStartDate] = useState("");
+    const scheduled = startDate !== "";
     // The draft of what's being said right now; shown in the description but not saved.
     const [liveText, setLiveText] = useState("");
 
@@ -45,6 +49,7 @@ export function AddTaskForm({ onClose, setShowTemplates }: Props) {
                 subtasks: subtasks.map((t) => t.trim()).filter((t) => t !== ""),
                 is_template: asTemplate || repeats,
                 repeat_days: repeatDays,
+                start_date: startDate || null,
             },
             {
                 onSuccess: () => {
@@ -53,6 +58,7 @@ export function AddTaskForm({ onClose, setShowTemplates }: Props) {
                     setDuration("");
                     setSubtasks([]);
                     setRepeatDays([]);
+                    setStartDate("");
                 },
             },
         );
@@ -124,14 +130,39 @@ export function AddTaskForm({ onClose, setShowTemplates }: Props) {
                 <span className="text-muted">min</span>
             </div>
 
-            <RepeatDaysField days={repeatDays} onChange={setRepeatDays} />
+            <label htmlFor="new-task-start" className="mt-2.5 mb-1 block text-base tracking-wide text-muted">
+                Start on (optional)
+            </label>
+            {/* A template can't have a date, so the picker is locked while the task is a template.
+                min = tomorrow: earlier days are greyed out in the calendar. [color-scheme:dark] makes the
+                browser draw the calendar icon and popup dark, to match the field */}
+            <div className="flex items-center gap-1.5">
+                <input
+                    id="new-task-start"
+                    type="date"
+                    className="field h-7 px-1.5 [color-scheme:dark] disabled:opacity-50"
+                    min={lisbonTomorrow()}
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    disabled={asTemplate || repeats}
+                />
+                {scheduled && (
+                    <button type="button" className="btn-ghost h-7 px-2.5" onClick={() => setStartDate("")}>
+                        Clear
+                    </button>
+                )}
+            </div>
 
-            {/* With repeat days picked, the box is ticked and locked: a repeating task is always a template */}
+            {/* A scheduled task can't repeat, so the days are locked while a date is picked */}
+            <RepeatDaysField days={repeatDays} onChange={setRepeatDays} disabled={scheduled} />
+
+            {/* With repeat days picked, the box is ticked and locked: a repeating task is always a template.
+                With a date picked, it's locked unticked: a scheduled task can't be a template */}
             <label className="mt-2.5 flex cursor-pointer items-center gap-2 text-base tracking-wide text-muted">
                 <input
                     type="checkbox"
                     checked={asTemplate || repeats}
-                    disabled={repeats}
+                    disabled={repeats || scheduled}
                     onChange={(e) => setAsTemplate(e.target.checked)}
                 />
                 Save as template

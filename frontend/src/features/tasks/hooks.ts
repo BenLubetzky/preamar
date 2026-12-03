@@ -62,6 +62,9 @@ export function useCreateTask() {
         onMutate: async (newTask: TaskCreate) => {
             await queryClient.cancelQueries({ queryKey: TASKS_KEY });
             const previous = queryClient.getQueriesData<Task[]>({ queryKey: TASKS_KEY });
+            // A scheduled task doesn't belong in the task list yet, so nothing is added on screen;
+            // onSettled's refetch still runs
+            if (newTask.start_date) return { previous };
             const now = new Date().toISOString();
             // The backend makes the real ids; until the refetch brings them, the task uses a stand-in id
             const tempId = `${TEMP_ID_PREFIX}${crypto.randomUUID()}`;

@@ -16,10 +16,12 @@ type Props = {
     days: number[];
     /** Called with the new list whenever a day is turned on or off. */
     onChange: (days: number[]) => void;
+    /** True locks every button (e.g. while a start date is picked: a scheduled task can't repeat). */
+    disabled?: boolean;
 };
 
 /** Lets the user pick which weekdays a task repeats on. */
-export function RepeatDaysField({ days, onChange }: Props) {
+export function RepeatDaysField({ days, onChange, disabled = false }: Props) {
     // Starts open if days are already picked (editing a repeating template), closed otherwise
     const [open, setOpen] = useState(days.length > 0);
 
@@ -31,7 +33,13 @@ export function RepeatDaysField({ days, onChange }: Props) {
 
     if (!open) {
         return (
-            <button type="button" className="btn-ghost mt-2.5 h-7 px-2.5" onClick={() => setOpen(true)}>
+            // btn-ghost has no disabled look of its own, so the last two classes give it one (like btn's)
+            <button
+                type="button"
+                className="btn-ghost mt-2.5 h-7 px-2.5 disabled:cursor-default disabled:opacity-50"
+                onClick={() => setOpen(true)}
+                disabled={disabled}
+            >
                 Repeat...
             </button>
         );
@@ -51,8 +59,9 @@ export function RepeatDaysField({ days, onChange }: Props) {
                             aria-label={DAY_NAMES[day]}
                             aria-pressed={on}
                             title={DAY_NAMES[day]}
-                            className={`size-7 ${on ? "btn" : "btn-ghost"}`}
+                            className={`size-7 disabled:cursor-default disabled:opacity-50 ${on ? "btn" : "btn-ghost"}`}
                             onClick={() => toggleDay(day)}
+                            disabled={disabled}
                         >
                             {letter}
                         </button>
