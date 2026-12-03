@@ -41,7 +41,8 @@ Reply in a short, friendly way, and return the full updated plan as ai_plan:
 
 
 def load_tasks_for_ai(user_id: uuid.UUID, db: Session) -> list[dict]:
-    """Return the user's unfinished tasks and their templates, cut down to what GPT needs."""
+    """Return the user's unfinished tasks and their templates, cut down to what GPT needs.
+    Scheduled tasks are included, so GPT doesn't suggest something that's already planned for later."""
     query = (
         select(Task)
         .where(Task.user_id == user_id, Task.done_at.is_(None))

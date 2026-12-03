@@ -2,7 +2,7 @@
 # Kept apart from models.py so the API never exposes or accepts a column by accident.
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 from typing import Annotated
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
@@ -29,6 +29,8 @@ class TaskCreate(BaseModel):
     is_template: bool = False
     # Empty = doesn't repeat. Not empty = the task is saved as a template (the router does that)
     repeat_days: RepeatDays = []
+    # The day the task first shows up (date only). None = right away. Not allowed on a template (the router checks).
+    start_date: date | None = None
 
 class TaskRead(BaseModel):
     # What the API sends back for one task. user_id is left out on purpose since the frontend knows already 
@@ -51,11 +53,19 @@ class TaskRead(BaseModel):
     subtasks: list[SubtaskRead]
 
 
+class TaskScheduledRead(TaskRead):
+    # What the API sends back for one scheduled task (GET /tasks/scheduled): everything in TaskRead plus
+    # the day it shows up. Kept out of TaskRead because nothing else needs to know a task had a date.
+    start_date: date
+
+
 class TaskUpdate(BaseModel):
     title: str = Field(default=None, min_length=1)
     description: str | None = None
     duration_minutes: int = Field(default=None, gt=0)
     # Not sent = leave as is; [] = stop repeating. Only templates can have repeat days.
     repeat_days: RepeatDays = None
+    # Not sent = leave as is; null = show up right away. Not allowed on a template (the router checks).
+    start_date: date | None = None
     # None = leave subtasks alone; a list = make the subtasks match it exactly
     subtasks: list[SubtaskEdit] | None = None
