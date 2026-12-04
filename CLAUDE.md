@@ -36,4 +36,4 @@ The owner reviews and understands every line of code in this project. No vibe co
 - **Split files by job.** ~300 lines is a warning sign, not a rule.
 - **Row security (RLS) on from the start** in Supabase.
 
-Folder layout and names are not decided yet. See "Open decisions" in [README.md](README.md).
+The folder layout is described under "Project structure" in [README.md](README.md).
