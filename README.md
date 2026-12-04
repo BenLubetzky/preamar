@@ -1,83 +1,124 @@
 # Preamar
 
-You tell the app how much free time you have, and it tells you which of your tasks to do with it.
+**Got 10 free minutes? Preamar tells you exactly what to do with them.**
 
-![Preamar's main screen: 45 free minutes, and the recommendation panel picks "Read a chapter" and "Answer emails" from the task list](docs/screenshots/recommendation.jpg)
+Preamar is a task planner built around the time you actually have. Tell it how many minutes are free, and it picks the set of tasks that fills them best, then walks you through them one by one with a timer. One-off tasks, routines that repeat on chosen days and tasks scheduled for later all live in one place, alongside an optional AI assistant that can plan them with you. All of it set in a pixel-art forest.
 
-## Screenshots
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/preamar-main_page.png" alt="Preamar's main page: the recommendation panel, task list, scheduled tasks, templates and the New task window over a pixel-art forest">
+      <br><sub><b>Main page</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/preamar-main_page_chatbot.png" alt="The AI assistant window: a chat on the left and a plan of suggested task changes on the right">
+      <br><sub><b>AI assistant</b></sub>
+    </td>
+  </tr>
+</table>
 
-**Pick the tasks that fit.** Type in your free minutes and the recommendation panel picks the combination of tasks that uses the most of that time without going over (screenshot above).
+## Features
 
-**Work through them one at a time.** Start the countdown and the panel shows one task at a time, with its own timer next to it.
+### Login and sign up
 
-![The recommendation panel showing task 1 of 2, "Read a chapter", with its own timer and the main countdown running](docs/screenshots/focus-timer.jpg)
+<p align="center">
+  <img src="docs/screenshots/preamar-login_page.png" width="49%" alt="The login page over an animated pixel-art night valley with a waterfall and a lake">
+  <img src="docs/screenshots/preamar-signup_page.png" width="49%" alt="The sign-up page with username, email and password fields over the same night valley">
+</p>
 
-**Add tasks, subtasks and repeating templates.** A task can have subtasks, be saved as a template, or repeat on chosen weekdays. A repeating template adds a fresh copy to the task list on each of its days.
+- **Animated background:** a pixel-art night valley with a waterfall, a lake and fog, drawn live in the browser.
+- **Simple form:** log in with email and password, or sign up with a username. Each user sees only their own tasks.
+- **Stays logged in:** the session survives a page refresh.
 
-![The New task window with "Morning stretch", 10 minutes, set to repeat on Monday, Wednesday and Friday](docs/screenshots/new-task-repeat.jpg)
+### Main page
+
+![Preamar's main page: the recommendation panel, task list, scheduled tasks, templates and the New task window over a pixel-art forest](docs/screenshots/preamar-main_page.png)
+
+- **Recommendation panel:** type in your free minutes and it picks the combination of tasks that uses the most of that time without going over. If two combinations tie, the one with the older task wins.
+- **Countdown and focus mode:** start the countdown and the panel shows one task at a time, with its own timer next to it. Timers keep counting below zero (in red), so running a little over is fine. Skip a task to leave it out of this round.
+- **Tasks:** add, edit and delete tasks, each with a title, a description, its minutes and optional subtasks. Done tasks are deleted automatically after 24 hours.
+- **Templates and repeat days:** save a task as a template to reuse it, or pick weekdays for it to repeat on. A repeating template adds a fresh copy to the task list on each of its days. Drag a template onto Tasks to add it.
+- **Scheduled tasks:** give a task a start date and it stays hidden until that day.
+- **Voice input:** speak a task's description. Speech to text runs fully in your browser, so your voice never leaves your computer.
+- **Movable windows:** drag the windows anywhere on the screen. The ones you leave open stay open next time, and one button puts everything back in place.
+
+### AI assistant
+
+![The AI assistant window: the user asks for a bills task on Saturday and a longer run today, and the plan suggests both changes](docs/screenshots/preamar-main_page_chatbot.png)
+
+- **Chat and plan in one window:** describe what you need in plain words, and the assistant answers and builds a plan next to the chat.
+- **Sees your tasks:** it knows your current tasks, templates and scheduled tasks, so it doesn't plan the same thing twice.
+- **Add, change, remove or postpone:** each suggestion is color-coded, and changed fields are marked so you can see exactly what's different.
+- **You stay in control:** accept, edit or dismiss each suggestion, or accept them all at once. Nothing changes until you do.
+- **Speak to it:** the same in-browser mic works for chat messages.
 
 ## Built with
 
-Next.js + TanStack Query on the frontend, Python + FastAPI + SQLAlchemy on the backend, and Supabase (Postgres, Auth, pg_cron) for the database and login. Speech to text runs in the browser with Moonshine (transformers.js). The AI assistant uses OpenAI's GPT from the backend.
+| Part | Choice |
+|---|---|
+| Frontend | Next.js, TypeScript, TanStack Query |
+| Backend | Python, FastAPI, SQLAlchemy, Alembic |
+| Database and login | Supabase (Postgres, Auth, pg_cron, row-level security) |
+| AI assistant | OpenAI API |
+| Speech to text | Moonshine via transformers.js, in the browser |
 
-## MVP
+## Running it locally
 
-- **Task list:** add, edit and delete tasks. Each task has a title, a short description and how long it takes.
-- **Free time:** type in how many minutes you have.
-- **Recommendation:** the app suggests which tasks fit into that time.
-- **Login:** each user sees only their own tasks.
+You need Node.js, Python 3.12+, a free [Supabase](https://supabase.com) project and an [OpenAI API key](https://platform.openai.com).
 
-## After the MVP
+### 1. Supabase
 
-- **Countdown timer:** a timer for the free time, with Start and Pause. It keeps counting below zero (turns red) instead of stopping, so running a little over is fine.
-- **Per-task timer:** in the one-task view, each task gets its own small timer for its minutes, next to the task. Amber while there's time left, red below zero. It pauses with the main timer and starts again for each task.
-- **Skip a task:** leave a task out of the current recommendation without marking it done. Skips last until the Refresh button or a page reload.
-- **Auto-delete done tasks:** a pg_cron job in the database runs every hour and deletes tasks marked done more than 24 hours ago.
+In your Supabase project, turn on the **pg_cron** extension (Database > Extensions). The hourly jobs that create repeating tasks and clean up done tasks need it.
 
-## Open decisions
+### 2. Backend
 
-Discussed one at a time, in this order:
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate        # on macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env          # then fill in your values
+alembic upgrade head          # creates the tables, rules and jobs in your database
+python -m uvicorn app.main:app --reload
+```
 
-1. **Database:** decided. `users` (id, username, created_at) and `tasks` (id, user_id, title, description, duration_minutes, done_at, created_at). RLS on both. A database trigger adds the `users` row when someone signs up (the username comes from the signup).
-2. **Recommendation rule:** decided. From the unfinished tasks, pick the combination that uses the most of the free time without going over. If several combinations tie, pick the one that holds the oldest task (and among tasks with the same duration, the older one goes first).
-3. **Structure and names:** decided.
-   - **Backend:** each feature is a folder in `app/features/` with `models.py` (the table), `schemas.py` (the data shapes) and `router.py` (the endpoints). Shared code lives in `app/core/`.
-   - **Frontend (TypeScript):** `src/app/` holds only routes: `/` (task list + free time), `/login`, `/signup`. Each feature is a folder in `src/features/` with `api.ts` (calls to the backend), `hooks.ts` (TanStack Query hooks), `types.ts` (the data shapes) and `components/`. The recommendation lives inside `tasks/`. Shared code lives in `src/core/`: the one API client, the Supabase connection, the auth context (`useAuth()`) and the TanStack Query setup. Components never call `fetch` directly: component → hook → `api.ts` → API client.
+The API runs on `http://localhost:8000`.
 
-## Later
+### 3. Frontend
 
-In order:
+```bash
+cd frontend
+npm install
+cp .env.example .env.local    # then fill in your values
+npm run dev
+```
 
-1. **Mic for descriptions** (done): speak to add to a task's description. The Moonshine model runs in the user's browser via transformers.js (free, private, works in every modern browser). Chrome's Web Speech API was tried first and was too inaccurate.
-2. **Movable boxes** (done): drag the main screen's boxes around.
-   - **Layout:** recommendation panel on the left, Tasks in the center, New task on the right with Templates under it (Templates moves to the top when New task is closed).
-   - **Front window:** clicking or grabbing a window brings it in front of the others.
-   - **Top-right bar:** always on top. A two-windows icon puts every window back in its default place (only the position changes), plus log out.
-   - **Scrolling lists:** subtasks (in New task and Edit task) scroll after 3 rows, templates after 4. The scrollbar is hidden; a small down arrow shows there's more, and a newly added subtask scrolls into view.
-3. **Instant updates** (done): change the screen right away (e.g. marking a task done) while the backend saves, instead of waiting for the refetch.
-4. **Repeat days** (done): pick weekdays (S M T W T F S) for a task to repeat on.
-   - **Always a template:** a task with repeat days is saved as a template and edited only in Templates. The database enforces it (a check rule). Saving a template opens the Templates box.
-   - **Daily copies:** an hourly pg_cron job runs the database function `create_repeat_tasks()`. On a template's day (Lisbon time) it adds a normal copy of it, with its subtasks, to the task list. It skips the template if a copy is still unfinished or was already made today. The backend also runs it right after a repeating template is saved, so today's copy shows up at once.
-   - **Copies:** a copy points at its template (`template_id`) and can't be edited. Once done, it's deleted after 24 hours like any task.
-5. **AI assistant** (done): the "AI assistant" button, to the right of "Got free time?", opens one movable window under Tasks: the chat on the left, the plan on the right.
-   - **GPT:** the backend calls OpenAI's Responses API (model from `MODEL` in `backend/.env`). Each message sends the user's message, their unfinished tasks and templates (read from the database by the backend) and `user_plan`, the plan as it is on screen. `previous_response_id` lets OpenAI keep the conversation, so the chat isn't resent.
-   - **Plan:** GPT returns a reply plus `ai_plan`, which becomes the new `user_plan`. Suggestions sit in Tasks and Templates sections, each in a box tinted green (add), amber (edit) or red (remove). An edit shows the whole task; fields it changes get a red "(CHANGED)" tag and orange italic.
-   - **Buttons:** accept, edit (pre-filled, title and minutes required) and dismiss on each suggestion, plus Accept all. Accepting goes through the normal task hooks; the assistant itself never changes data.
-   - **Memory:** the chat and plan are forgotten on a page reload.
-6. **Assistant touch-ups** (done):
-   - **Mic** (done): speak a chat message, like the mic for descriptions. The mic sits next to Send; the spoken draft shows in the box until the phrase is finished.
-   - **Centered** (done): the assistant window sits in its own row, centered under Tasks and wider (56rem).
-   - **Growing message box** (done): the chat input wraps to a new line instead of scrolling sideways and grows up to 4 lines, then scrolls (scrollbar hidden, small down arrow) like the other lists. Enter sends, Shift+Enter adds a new line.
-7. **Login redesign** (done): an animated pixel night valley behind the page (`features/scene/valley.ts`, the same style as the task list's forest), the logo top-left like the main screen, and a simple boxless form: white text, white inputs, a text-only "log in" button, and the sign-up link above the inputs.
-8. **Sign up** (done): `/signup` uses the same background and design as login.
-9. **Shorter task list** (done): Tasks shows 5 rows and scrolls the rest (scrollbar hidden, small down arrow), like templates after 4.
-10. **Template descriptions** (done): a › arrow on each template opens its whole description under it, like the recommendation panel. Arrows in both lists have a bigger click box.
-11. **Future tasks** (done): a task can get a start date, and it stays hidden until that date (Lisbon time).
-   - **No job:** nothing copies or adds the task later. The endpoints that list tasks (the task list, the recommendation panel, the assistant's task list) skip tasks whose start date is after today, so the task appears on its own once the date arrives.
-   - **New task form:** an optional date picker (date only, no time). It starts from tomorrow; past dates can't be picked. A task with a date can't be a template: "save as template" and the repeat days are disabled while a date is picked, and the database refuses a template with a date (a check rule). Saving a task with a date opens the Scheduled tasks box, like saving a template opens Templates.
-   - **Not shown anywhere else:** once a task appears, nothing on it shows that it had a date.
-   - **Scheduled tasks window:** a "scheduled" button next to "templates" opens a window (left column, under the recommendation panel) listing the tasks that haven't appeared yet, each with its date and its whole description. Each one can be viewed, edited (including the date) and deleted.
-   - **The assistant:** sees every unfinished task, scheduled ones included (each with its `start_date`), plus `today`, so it doesn't plan something twice. It can suggest a task for a later date; its prompt has rules for this.
-   - **Assistant plan:** gets a third section, Scheduled tasks, next to Tasks and Templates. The assistant may give a task in the list a date (postpone it): nothing is copied or deleted, only `start_date` changes, so the task leaves the task list and shows up under Scheduled tasks.
-12. **Login and logout loading** (done): the login and sign-up pages stay black until the valley's first frame is drawn, then the logo and form show together with it (before, they showed over a black screen first). Logging out lands on `/login`, so it gets the same.
-13. **Remember open windows** (done): the main screen's windows that were open (New task, Templates, Scheduled tasks, AI assistant) stay open after a refresh or logging out and in, and closed ones stay closed. Stored in the browser's localStorage per user (the key holds the user's id), not in the database. The recommendation panel isn't remembered; the AI assistant comes back empty.
+Open `http://localhost:3000`. The backend only accepts requests from this address; to use another one, change `allow_origins` in `backend/app/main.py`.
+
+## Project structure
+
+```
+backend/app/
+  core/          shared code: database connection, login check
+  features/      one folder per feature (tasks, subtasks, assistant, users)
+frontend/src/
+  app/           routes only: /, /login, /signup
+  core/          the one API client, Supabase connection, auth context, TanStack Query setup
+  features/      one folder per feature (tasks, subtasks, assistant, auth, voice, windows, scene)
+```
+
+Each feature keeps everything it owns in its own folder. On the frontend, components never call the backend directly: component → hook → `api.ts` → API client.
+
+## What I learned
+
+Preamar took me about a month to build, and finishing it was a big milestone for me.
+
+- **Managing my time.** Building an app about using time well taught me to manage my own.
+- **Comfort comes first.** Much of my focus went into making the interface comfortable for the person using it.
+- **Small steps.** I split Preamar into small pieces and built and tested each one before moving on. I tested everything by hand and made sure I understood the functions underneath, not just that things worked.
+- **Working with AI, not letting it work for me.** I built Preamar with Claude Code, and I reviewed every line of code it wrote. I consulted it, made a lot of suggestions and steered it until things were the way I wanted, so I always understood what was being built.
+- **Building something I believe in.** I was passionate about this project, and I built the tool I needed myself. That's why I'm confident it can help other people too.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
