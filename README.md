@@ -120,9 +120,24 @@ frontend/src/
   app/           routes only: /, /login, /signup
   core/          the one API client, Supabase connection, auth context, TanStack Query setup
   features/      one folder per feature (tasks, subtasks, assistant, auth, voice, windows, scene)
+demo-video/      the script that films the demo video
 ```
 
 Each feature keeps everything it owns in its own folder. On the frontend, components never call the backend directly: component → hook → `api.ts` → API client.
+
+## Demo video
+
+The video at the top is filmed by a script, not recorded by hand. [Playwright](https://playwright.dev/python/) drives the real app in Microsoft Edge with a human-like mouse, while the page's clock is frozen and moved forward one frame at a time, so every one of the 60 frames per second is evenly spaced. The camera moves, captions and end card are drawn inside the page.
+
+To film it yourself, with the backend and frontend running:
+
+```bash
+pip install playwright imageio-ffmpeg
+python demo-video/login.py     # once: sign up with a username starting with "demo", then close the window
+python demo-video/record.py    # about 3 minutes; writes demo-video/out/preamar-demo.mp4
+```
+
+Each take first resets the demo account to the same tasks, so it only runs on accounts whose username or email starts with "demo". The first take asks the AI assistant for one real answer and saves it; later takes replay it.
 
 ## What I learned
 
