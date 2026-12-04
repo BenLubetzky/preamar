@@ -152,3 +152,7 @@ Preamar took me about a month to build, and finishing it was a big milestone for
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Contact
+
+Questions, ideas or feedback? Email me at [benlubetzky@gmail.com](mailto:benlubetzky@gmail.com).
