@@ -95,6 +95,17 @@ npm run dev
 
 Open `http://localhost:3000`. The backend only accepts requests from this address; to use another one, change `allow_origins` in `backend/app/main.py`.
 
+### 4. Desktop shortcut (optional)
+
+Preamar can be installed from the browser, which gives you a desktop shortcut with its own icon. It opens Preamar in its own window, without tabs or an address bar.
+
+With Preamar open at `http://localhost:3000`:
+
+- **Edge:** `...` menu > Apps > Install this site as an app
+- **Chrome:** `⋮` menu > Cast, save and share > Install page as app
+
+The shortcut only opens the page, it doesn't start Preamar: the backend and frontend still need to be running.
+
 ## Project structure
 
 ```
