@@ -78,22 +78,47 @@ In your Supabase project, turn on the **pg_cron** extension (Database > Extensio
 cd backend
 python -m venv .venv
 .venv\Scripts\activate        # on macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env          # then fill in your values
+pip install -r requirements.txt  # if blocked: python -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+**Fill in `backend/.env` before going on.** The next command needs it. Each line in the file says where its value comes from:
+
+| Variable | Where to find it |
+|---|---|
+| `DATABASE_URL` | Supabase: the **Connect** button at the top > Connection string > **Session pooler**. Change the start from `postgresql://` to `postgresql+psycopg://`, and put your database password in place of `[YOUR-PASSWORD]`. |
+| `SUPABASE_URL` | Supabase: Project Settings > Data API, e.g. `https://abcdefgh.supabase.co` |
+| `OPENAI_API_KEY` | [platform.openai.com](https://platform.openai.com) > API keys |
+| `MODEL` | The OpenAI model the assistant uses (any model name from OpenAI's model list) |
+
+Then build the database and start the API:
+
+```bash
 alembic upgrade head          # creates the tables, rules and jobs in your database
+                              # if blocked: python -m alembic upgrade head
 python -m uvicorn app.main:app --reload
 ```
 
 The API runs on `http://localhost:8000`.
+
+If a firewall or antivirus blocks a command like `alembic` or `pip`, run it through Python instead with `python -m` in front (as the comments show). It runs the same tool, but through `python.exe`, which is usually allowed.
 
 ### 3. Frontend
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env.local    # then fill in your values
-npm run dev
+cp .env.example .env.local    # then fill in your values (below)
+npm run dev                   # if blocked: node node_modules/next/dist/bin/next dev
 ```
+
+`frontend/.env.local` needs:
+
+| Variable | Where to find it |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | The same as the backend's `SUPABASE_URL` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase: Project Settings > API Keys, the key starting with `sb_publishable_` |
+| `NEXT_PUBLIC_API_URL` | Already filled in: `http://localhost:8000` |
 
 Open `http://localhost:3000`. The backend only accepts requests from this address; to use another one, change `allow_origins` in `backend/app/main.py`.
 
