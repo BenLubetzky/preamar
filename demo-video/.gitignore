@@ -1,0 +1,5 @@
+# The demo browser's saved login, the recordings, and the saved assistant answer
+.profile/
+out/
+assistant-reply.json
+__pycache__/

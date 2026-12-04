@@ -4,6 +4,10 @@
 
 Preamar is a task planner built around the time you actually have. Tell it how many minutes are free, and it picks the set of tasks that fills them best, then walks you through them one by one with a timer. One-off tasks, routines that repeat on chosen days and tasks scheduled for later all live in one place, alongside an optional AI assistant that can plan them with you. All of it set in a pixel-art forest.
 
+<p align="center">
+  <img src="docs/preamar-demo.gif" alt="A 30-second demo: typing 30 free minutes, the recommendation panel picking three tasks, focus mode with timers, creating a repeating routine, and the AI assistant planning tasks">
+</p>
+
 <table>
   <tr>
     <td align="center" width="50%">
