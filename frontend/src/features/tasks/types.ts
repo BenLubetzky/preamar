@@ -17,6 +17,7 @@ export type Task = {
     template_id: string | null;
     created_at: string;
     subtasks: Subtask[];
+    importance: 0 | 1 | 2;
 };
 
 /** One scheduled task as the backend sends it (TaskScheduledRead): a Task plus the day it shows up. */
@@ -37,6 +38,7 @@ export type TaskCreate = {
     repeat_days?: number[];
     /** The day the task first shows up, "YYYY-MM-DD". Empty = right away. Not allowed on a template. */
     start_date?: string | null;
+    importance: 0 | 1 | 2;
 }
 
 /** What we send to edit a task: only the fields that changed (TaskUpdate). */
