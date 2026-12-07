@@ -46,3 +46,5 @@ class Task(Base):
     subtasks: Mapped[list["Subtask"]] = relationship(
         order_by="Subtask.created_at", cascade="all, delete-orphan", passive_deletes=True
     )
+    # 0 - low, 1 - medium, 2 - high
+    importance: Mapped[int] = mapped_column(SmallInteger, server_default="0")
