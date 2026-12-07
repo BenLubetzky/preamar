@@ -111,6 +111,7 @@ def copy_task(
         title=source.title,
         description=source.description,
         duration_minutes=source.duration_minutes,
+        importance=source.importance
     )
     # Only the titles are copied, so every new subtask starts not done
     task.subtasks = [Subtask(title=subtask.title) for subtask in source.subtasks]
@@ -131,16 +132,20 @@ def update_task(
 ) -> TaskRead:
     """Change the sent fields of one of the logged in user's tasks; a sent subtask list replaces the current one"""
     task = get_own_task(task_id, user_id, db)
+
     if task.template_id is not None:
         raise HTTPException(status_code=400, detail="A repeating task's copy can't be edited; edit its template")
+    
     # The database would refuse it too (repeat_only_templates); this gives a clear message instead of a 500
     if task_in.repeat_days and not task.is_template:
         raise HTTPException(status_code=400, detail="Only a template can have repeat days")
     # Same idea for start_date_not_templates
     if task_in.start_date and task.is_template:
         raise HTTPException(status_code=400, detail="A template can't have a start date")
+    
     for field, value in task_in.model_dump(exclude_unset=True, exclude={"subtasks"}).items():
         setattr(task, field, value)
+        
     if task_in.subtasks is not None:
         # id -> subtask, so each edit finds its subtask in one lookup
         current = {subtask.id: subtask for subtask in task.subtasks}
