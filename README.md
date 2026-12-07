@@ -178,4 +178,4 @@ MIT. See [LICENSE](LICENSE).
 
 ## Contact
 
-Questions, ideas or feedback? Email me at [benlubetzky@gmail.com](mailto:benlubetzky@gmail.com).
+Questions, ideas or feedback? Email me at [lubetzkyben@gmail.com](mailto:benlubetzky@gmail.com).
