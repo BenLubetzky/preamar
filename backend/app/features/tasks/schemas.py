@@ -31,6 +31,7 @@ class TaskCreate(BaseModel):
     repeat_days: RepeatDays = []
     # The day the task first shows up (date only). None = right away. Not allowed on a template (the router checks).
     start_date: date | None = None
+    importance: int = Field(ge=0, le=2)
 
 class TaskRead(BaseModel):
     # What the API sends back for one task. user_id is left out on purpose since the frontend knows already 
@@ -51,6 +52,7 @@ class TaskRead(BaseModel):
     template_id: uuid.UUID | None
     created_at: datetime
     subtasks: list[SubtaskRead]
+    importance: int
 
 
 class TaskScheduledRead(TaskRead):
@@ -69,3 +71,4 @@ class TaskUpdate(BaseModel):
     start_date: date | None = None
     # None = leave subtasks alone; a list = make the subtasks match it exactly
     subtasks: list[SubtaskEdit] | None = None
+    importance: int = Field(default=None, ge=0, le=2)
