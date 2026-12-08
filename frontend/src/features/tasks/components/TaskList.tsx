@@ -9,6 +9,7 @@ import { DeleteTaskButton } from "./DeleteTaskButton";
 import { TaskDoneCheckbox } from "./TaskDoneCheckbox";
 import { EditTaskForm } from "./EditTaskForm";
 import { IMPORTANCE_BG } from "../importance";
+import { ImportanceLegend } from "./ImportanceLegend";
 import { SubtaskList } from "@/features/subtasks/components/SubtaskList";
 import { DownArrow } from "@/features/subtasks/components/SubtaskRows";
 
@@ -23,6 +24,8 @@ export function TaskList() {
   // The list's height limit in px, or undefined for "no limit" (5 tasks or fewer)
   const [maxHeight, setMaxHeight] = useState<number | undefined>(undefined);
   const scrolls = (tasks?.length ?? 0) > VISIBLE_ROWS;
+  // On: the list shows High tasks first, then Medium, then Low
+  const [sortByImportance, setSortByImportance] = useState(false);
 
   // Rows differ in height (descriptions, subtasks, the edit form), so measure where the 5th row ends,
   // before the browser paints. Same approach as TemplateList. Must sit above the early returns below.
@@ -36,11 +39,15 @@ export function TaskList() {
     // + scrollTop: add back how far the list is scrolled. + 2: room for the py-px padding.
     const top = list.getBoundingClientRect().top;
     setMaxHeight(lastVisible.getBoundingClientRect().bottom - top + list.scrollTop + 2);
-  }, [tasks, editingId, scrolls]);
+  }, [tasks, editingId, scrolls, sortByImportance]);
 
   if (isPending) return <p className="text-muted">Loading tasks...</p>;
   if (isError) return <p className="text-muted">Couldn&apos;t load your tasks.</p>;
   if (tasks.length === 0) return <p className="text-muted">No tasks yet.</p>;
+
+  // [...tasks] copies the array first, because sort() changes the array it's called on (and tasks is the query cache's).
+  // b - a puts the higher importance first; tasks with the same importance keep their order.
+  const shown = sortByImportance ? [...tasks].sort((a, b) => b.importance - a.importance) : tasks;
 
   return (
     <>
@@ -53,7 +60,7 @@ export function TaskList() {
         }`}
         style={{ maxHeight }}
       >
-        {tasks.map((task) =>
+        {shown.map((task) =>
           editingId === task.id ? (
             <li key={task.id} className="border border-line p-2">
               <EditTaskForm task={task} onClose={() => setEditingId(null)} />
@@ -97,6 +104,20 @@ export function TaskList() {
           <DownArrow />
         </div>
       )}
+
+      {/* A thin divider, then the sort toggle on the left and the colour key on the right */}
+      <div className="mt-2 flex items-center justify-between border-t border-btn pt-2">
+        <label className="flex cursor-pointer items-center gap-2 text-lg text-muted hover:text-soft">
+          <input
+            type="checkbox"
+            checked={sortByImportance}
+            onChange={(e) => setSortByImportance(e.target.checked)}
+            className="size-4 shrink-0 cursor-pointer appearance-none border border-muted checked:border-accent checked:bg-accent"
+          />
+          Sort by importance
+        </label>
+        <ImportanceLegend />
+      </div>
     </>
   );
 }
