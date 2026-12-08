@@ -95,6 +95,7 @@ export function useCreateTask() {
                     done_at: null,
                     created_at: now,
                 })),
+                importance: newTask.importance,
             };
             // A template goes at the end of the templates list, a normal task at the end of the task list (oldest first)
             const key = optimistic.is_template ? [...TASKS_KEY, "templates"] : TASKS_KEY;

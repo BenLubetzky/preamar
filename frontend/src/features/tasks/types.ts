@@ -3,6 +3,9 @@
 
 import type { Subtask, SubtaskDraft } from "@/features/subtasks/types";
 
+/** How important a task is: 0 = low, 1 = medium, 2 = high (Importance in schemas.py). */
+export type Importance = 0 | 1 | 2;
+
 /** One task as the backend sends it (TaskRead). */
 export type Task = {
     id: string;
@@ -15,9 +18,9 @@ export type Task = {
     repeat_days: number[];
     /** Set on a copy the repeat job made from a template; such a copy can't be edited. */
     template_id: string | null;
+    importance: Importance;
     created_at: string;
     subtasks: Subtask[];
-    importance: 0 | 1 | 2;
 };
 
 /** One scheduled task as the backend sends it (TaskScheduledRead): a Task plus the day it shows up. */
@@ -38,7 +41,8 @@ export type TaskCreate = {
     repeat_days?: number[];
     /** The day the task first shows up, "YYYY-MM-DD". Empty = right away. Not allowed on a template. */
     start_date?: string | null;
-    importance: 0 | 1 | 2;
+    /** Required: the forms always send one (they start on low). */
+    importance: Importance;
 }
 
 /** What we send to edit a task: only the fields that changed (TaskUpdate). */

@@ -10,6 +10,7 @@ import { isUnsaved, useScheduledTasks } from "../hooks";
 import { formatStartDate } from "../schedule";
 import { DeleteTaskButton } from "./DeleteTaskButton";
 import { EditTaskForm } from "./EditTaskForm";
+import { IMPORTANCE_BG } from "../importance";
 import { DownArrow } from "@/features/subtasks/components/SubtaskRows";
 
 /** How many scheduled tasks show before the list starts to scroll. */
@@ -75,7 +76,7 @@ export function ScheduledList() {
                         <li
                             key={task.id}
                             // A task still waiting for its real id can't be clicked, and is dimmed
-                            className={`px-1 py-1 text-[22px] leading-6 ${isUnsaved(task) ? "pointer-events-none opacity-60" : ""}`}
+                            className={`px-1 py-1 text-[22px] leading-6 ${IMPORTANCE_BG[task.importance]} ${isUnsaved(task) ? "pointer-events-none opacity-60" : ""}`}
                         >
                             <div className="flex items-center gap-2.5">
                                 <button

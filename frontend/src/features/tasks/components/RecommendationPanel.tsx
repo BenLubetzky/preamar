@@ -8,6 +8,7 @@ import { useRecommendation, useTasks } from "../hooks";
 import { Countdown } from "./Countdown";
 import type { Task } from "../types";
 import { FocusTask } from "./FocusTask";
+import { IMPORTANCE_BG } from "../importance";
 
 type Props = {
     /** The free minutes the user submitted, or null before the first request. */
@@ -90,7 +91,7 @@ export function RecommendationPanel({ minutes }: Props) {
                     {tasks.map((task) => {
                         const open = openIds.includes(task.id);
                         return (
-                            <li key={task.id} className="border border-focus px-1.5 py-0.5 leading-5">
+                            <li key={task.id} className={`border border-focus px-1.5 py-0.5 leading-5 ${IMPORTANCE_BG[task.importance]}`}>
                                 <div className="flex items-center gap-2">
                                     <button
                                         type="button"

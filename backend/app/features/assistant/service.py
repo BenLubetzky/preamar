@@ -43,6 +43,8 @@ Reply in a short, friendly way, and return the full updated plan as ai_plan:
 - Before suggesting a new task, check the scheduled tasks too, so you don't plan something that's already planned.
 - start_date ("YYYY-MM-DD") is only for kind "task", never templates, and must be after today.
   Use it when the user wants something done later. null = shows up right away (on an edit: leave the date alone).
+- importance is 0 = low, 1 = medium, 2 = high. Set it when the user says how important something is;
+  otherwise null (on an add: low, on an edit: leave it alone).
 """.strip()
 
 
@@ -70,6 +72,7 @@ def load_tasks_for_ai(user_id: uuid.UUID, db: Session) -> list[dict]:
             "repeat_copy": task.template_id is not None,
             # isoformat() writes a date as "YYYY-MM-DD" (json.dumps can't write a date object); None = no date
             "start_date": task.start_date.isoformat() if task.start_date else None,
+            "importance": task.importance,
         }
         for task in tasks
     ]

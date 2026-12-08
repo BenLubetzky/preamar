@@ -8,8 +8,9 @@ import { useState, type FormEvent } from "react";
 import { EditSubtasksField } from "@/features/subtasks/components/EditSubtasksField";
 import type { SubtaskDraft } from "@/features/subtasks/types";
 import { RepeatDaysField } from "@/features/tasks/components/RepeatDaysField";
+import { ImportanceField } from "@/features/tasks/components/ImportanceField";
 import { lisbonTomorrow, startDateOf } from "@/features/tasks/schedule";
-import type { ScheduledTask, Task } from "@/features/tasks/types";
+import type { Importance, ScheduledTask, Task } from "@/features/tasks/types";
 import type { PlanItem } from "../types";
 
 type Props = {
@@ -21,7 +22,7 @@ type Props = {
     onCancel: () => void;
 };
 
-/** Lets the user change a suggestion's title, description, minutes, subtasks, and repeat days (templates)
+/** Lets the user change a suggestion's title, description, minutes, subtasks, importance, and repeat days (templates)
  * or start date (normal tasks). */
 export function PlanItemEditor({ item, currentTask, onSave, onCancel }: Props) {
     // Each box starts with GPT's value, or the existing task's where GPT left it null (??)
@@ -35,6 +36,8 @@ export function PlanItemEditor({ item, currentTask, onSave, onCancel }: Props) {
     const [repeatDays, setRepeatDays] = useState(item.repeat_days ?? currentTask?.repeat_days ?? []);
     // "" = no date
     const [startDate, setStartDate] = useState(item.start_date ?? startDateOf(currentTask) ?? "");
+    // Low (0) when neither GPT nor an existing task gives one
+    const [importance, setImportance] = useState<Importance>(item.importance ?? currentTask?.importance ?? 0);
 
     /** Hands the item up with what's in the boxes. */
     function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -50,6 +53,7 @@ export function PlanItemEditor({ item, currentTask, onSave, onCancel }: Props) {
             repeat_days: item.kind === "template" ? [...repeatDays].sort((a, b) => a - b) : null,
             // Only normal tasks can have a date
             start_date: item.kind === "task" ? startDate || null : null,
+            importance,
         });
     }
 
@@ -98,6 +102,7 @@ export function PlanItemEditor({ item, currentTask, onSave, onCancel }: Props) {
                     )}
                 </div>
             )}
+            <ImportanceField value={importance} onChange={setImportance} />
             <div className="flex gap-3">
                 <button type="submit" className="btn h-7 px-3">
                     Save

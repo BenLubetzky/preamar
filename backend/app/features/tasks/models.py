@@ -18,10 +18,11 @@ import app.features.users.models # noqa: F401
 class Task(Base):
     __tablename__ = "tasks"
     # Rules the database itself enforces: only a template can have repeat days,
-    # and a template can't have a start date.
+    # a template can't have a start date, and importance is 0, 1 or 2.
     __table_args__ = (
         CheckConstraint("cardinality(repeat_days) = 0 OR is_template", name="repeat_only_templates"),
         CheckConstraint("start_date IS NULL OR NOT is_template", name="start_date_not_templates"),
+        CheckConstraint("importance BETWEEN 0 AND 2", name="importance_range"),
     )
 
     id:Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -42,9 +43,10 @@ class Task(Base):
     # Normal tasks only: the day (Lisbon time) the task first shows up; until then it's a scheduled task.
     # Date only, no time. None = shows up right away.
     start_date:Mapped[date | None] = mapped_column(Date)
+    # How important the task is: 0 = low, 1 = medium, 2 = high (importance_range keeps it to those).
+    # server_default fills in 0 for the rows that already exist.
+    importance:Mapped[int] = mapped_column(SmallInteger, server_default="0")
     created_at:Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     subtasks: Mapped[list["Subtask"]] = relationship(
         order_by="Subtask.created_at", cascade="all, delete-orphan", passive_deletes=True
     )
-    # 0 - low, 1 - medium, 2 - high
-    importance: Mapped[int] = mapped_column(SmallInteger, server_default="0")

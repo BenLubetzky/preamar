@@ -7,6 +7,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.features.tasks.schemas import Importance
+
 
 class PlanItem(BaseModel):
     """One suggested change: add, edit or remove a task or template."""
@@ -24,6 +26,8 @@ class PlanItem(BaseModel):
     repeat_days: list[int] | None
     # Normal tasks only: the day the task first shows up ("YYYY-MM-DD"); None = right away or not changed
     start_date: date | None
+    # 0 = low, 1 = medium, 2 = high; None = low (add) or unchanged (edit)
+    importance: Importance | None
 
 
 class AssistantRequest(BaseModel):

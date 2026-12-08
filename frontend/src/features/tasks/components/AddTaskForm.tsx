@@ -10,7 +10,9 @@ import { NewSubtasksField } from "@/features/subtasks/components/NewSubtasksFiel
 import { MicButton } from "@/features/voice/components/MicButton";
 import { joinWords } from "@/features/voice/joinWords";
 import { RepeatDaysField } from "./RepeatDaysField";
+import { ImportanceField } from "./ImportanceField";
 import { lisbonTomorrow } from "../schedule";
+import type { Importance } from "../types";
 
 type Props = {
     /** Closes the New task box. */
@@ -34,6 +36,8 @@ export function AddTaskForm({ onClose, setShowTemplates, setShowScheduled }: Pro
     // The day the task first shows up, "YYYY-MM-DD"; "" = right away
     const [startDate, setStartDate] = useState("");
     const scheduled = startDate !== "";
+    // 0 = low, the starting level for every new task
+    const [importance, setImportance] = useState<Importance>(0);
     // The draft of what's being said right now; shown in the description but not saved.
     const [liveText, setLiveText] = useState("");
 
@@ -55,6 +59,7 @@ export function AddTaskForm({ onClose, setShowTemplates, setShowScheduled }: Pro
                 is_template: asTemplate || repeats,
                 repeat_days: repeatDays,
                 start_date: startDate || null,
+                importance,
             },
             {
                 onSuccess: () => {
@@ -64,6 +69,7 @@ export function AddTaskForm({ onClose, setShowTemplates, setShowScheduled }: Pro
                     setSubtasks([]);
                     setRepeatDays([]);
                     setStartDate("");
+                    setImportance(0);
                 },
             },
         );
@@ -172,6 +178,8 @@ export function AddTaskForm({ onClose, setShowTemplates, setShowScheduled }: Pro
                 />
                 Save as template
             </label>
+
+            <ImportanceField value={importance} onChange={setImportance} />
 
             <div className="mt-3.5 mb-2.5 h-px bg-btn" />
             <div className="flex gap-2">

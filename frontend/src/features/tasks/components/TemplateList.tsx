@@ -8,6 +8,7 @@ import { useLayoutEffect, useRef, useState, type DragEvent } from "react";
 import { isUnsaved, useTemplates } from "../hooks";
 import { DeleteTaskButton } from "./DeleteTaskButton";
 import { EditTaskForm } from "./EditTaskForm";
+import { IMPORTANCE_BG } from "../importance";
 import { DownArrow } from "@/features/subtasks/components/SubtaskRows";
 
 /** The drag data type that marks a drag as "a template's id", so other drags (like text) are ignored on drop. */
@@ -94,7 +95,7 @@ export function TemplateList() {
                             onDragEnd={() => setDraggingId(null)}
                             // group: lets the gold line below react to hovering the whole row (group-hover).
                             // A template still waiting for its real id can't be clicked or dragged, and is dimmed.
-                            className={`group relative cursor-grab px-1 py-1 text-[22px] leading-6 active:cursor-grabbing ${
+                            className={`group relative cursor-grab px-1 py-1 text-[22px] leading-6 active:cursor-grabbing ${IMPORTANCE_BG[template.importance]} ${
                                 isUnsaved(template) ? "pointer-events-none opacity-60" : ""
                             }`}
                         >

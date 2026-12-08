@@ -7,12 +7,13 @@
 import { useState, type FormEvent } from "react";
 import { useUpdateTask } from "../hooks";
 import { lisbonTomorrow } from "../schedule";
-import type { ScheduledTask, Task } from "../types";
+import type { Importance, ScheduledTask, Task } from "../types";
 import { EditSubtasksField } from "@/features/subtasks/components/EditSubtasksField";
 import type { SubtaskDraft } from "@/features/subtasks/types";
 import { RepeatDaysField } from "./RepeatDaysField";
+import { ImportanceField } from "./ImportanceField";
 
-/** Lets the user change a task's title, description, subtasks and duration, plus repeat days for a template
+/** Lets the user change a task's title, description, subtasks, duration and importance, plus repeat days for a template
  * and the start date for a scheduled task. */
 export function EditTaskForm({ task, onClose }: { task: Task | ScheduledTask, onClose: () => void}) {
     const updateTask = useUpdateTask();
@@ -28,6 +29,7 @@ export function EditTaskForm({ task, onClose }: { task: Task | ScheduledTask, on
     const [subtasks, setSubtasks] = useState<SubtaskDraft[]>(
         task.subtasks.map((s) => ({ id: s.id, title: s.title })),
     );
+    const [importance, setImportance] = useState<Importance>(task.importance);
 
     /** Sends the changes and closes the form right away; the list already shows them (useUpdateTask) */
     function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -47,6 +49,7 @@ export function EditTaskForm({ task, onClose }: { task: Task | ScheduledTask, on
                     ...(task.is_template && { repeat_days: repeatDays }),
                     // Only a scheduled task sends its date; null (cleared) = show up right away
                     ...(scheduled && { start_date: startDate || null }),
+                    importance,
                 },
             },
         );
@@ -96,6 +99,7 @@ export function EditTaskForm({ task, onClose }: { task: Task | ScheduledTask, on
                     )}
                 </div>
             )}
+            <ImportanceField value={importance} onChange={setImportance} />
             <div className="flex gap-3">
                 <button type="submit" className="btn h-7 px-3">
                     Save

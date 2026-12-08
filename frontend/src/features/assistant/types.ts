@@ -1,6 +1,8 @@
 // The shapes of AI assistant data going to and coming from the backend
 // Mirrors backend/app/features/assistant/schemas.py: change one, change the other
 
+import type { Importance } from "@/features/tasks/types";
+
 /** One suggested change in a plan: add, edit or remove a task or template (PlanItem). */
 export type PlanItem = {
     action: "add" | "edit" | "remove";
@@ -17,6 +19,8 @@ export type PlanItem = {
     repeat_days: number[] | null;
     /** Normal tasks only: the day it first shows up, "YYYY-MM-DD"; null = right away (add) or unchanged (edit). */
     start_date: string | null;
+    /** null = low (add) or unchanged (edit). */
+    importance: Importance | null;
 };
 
 /** What we send with each chat message (AssistantRequest). */

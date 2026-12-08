@@ -45,6 +45,10 @@ body {
   --color-edit: #D9A84E;     /* soft amber: edit */
   --color-remove: #C46A5A;   /* softened red: remove */
   --color-changed: #F08A2A;  /* hard orange: a field an edit changes */
+  /* Task importance: the row background tints (importance.ts), calm to urgent */
+  --color-importance-low: #8FA86A;    /* moss green */
+  --color-importance-medium: #D9A84E; /* soft amber */
+  --color-importance-high: #C46A5A;   /* softened red */
 }
 
 /* The dark box with the brown inner frame. */

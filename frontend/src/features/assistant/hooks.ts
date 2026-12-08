@@ -34,6 +34,8 @@ export function useAcceptPlanItem() {
             title: item.title ?? task?.title ?? "",
             description: item.description ?? task?.description ?? null,
             duration_minutes: item.duration_minutes ?? task?.duration_minutes ?? 0,
+            // null from GPT = keep the task's level, or low (0) for a new task
+            importance: item.importance ?? task?.importance ?? 0,
         };
         const subtaskTitles = item.subtasks ?? task?.subtasks.map((s) => s.title) ?? [];
         // Only templates can repeat

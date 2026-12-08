@@ -8,6 +8,7 @@ import { isUnsaved, useTasks } from "../hooks";
 import { DeleteTaskButton } from "./DeleteTaskButton";
 import { TaskDoneCheckbox } from "./TaskDoneCheckbox";
 import { EditTaskForm } from "./EditTaskForm";
+import { IMPORTANCE_BG } from "../importance";
 import { SubtaskList } from "@/features/subtasks/components/SubtaskList";
 import { DownArrow } from "@/features/subtasks/components/SubtaskRows";
 
@@ -61,7 +62,7 @@ export function TaskList() {
             // A task still waiting for its real id ignores clicks and is dimmed, so nothing is sent with the stand-in id
             <li
               key={task.id}
-              className={`px-1 py-1 text-[22px] leading-6 ${isUnsaved(task) ? "pointer-events-none opacity-60" : ""}`}
+              className={`px-1 py-1 text-[22px] leading-6 ${IMPORTANCE_BG[task.importance]} ${isUnsaved(task) ? "pointer-events-none opacity-60" : ""}`}
             >
               <div className="flex items-center gap-2.5">
                 <TaskDoneCheckbox task={task} />

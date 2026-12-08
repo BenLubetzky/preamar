@@ -4,7 +4,7 @@
 import uuid
 from datetime import date, datetime
 
-from typing import Annotated
+from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from app.features.subtasks.schemas import SubtaskEdit, SubtaskRead
@@ -16,6 +16,10 @@ RepeatDays = Annotated[
     list[Annotated[int, Field(ge=0, le=6)]],
     AfterValidator(lambda days: sorted(set(days))),
 ]
+
+# How important a task is: 0 = low, 1 = medium, 2 = high. Literal = only these exact values are allowed.
+# Also used by the assistant's PlanItem, so the AI can only pick one of these.
+Importance = Literal[0, 1, 2]
 
 class TaskCreate(BaseModel):
     # What the frontend sends to create a task. No id, user_id, done_at or created_at,
@@ -31,7 +35,8 @@ class TaskCreate(BaseModel):
     repeat_days: RepeatDays = []
     # The day the task first shows up (date only). None = right away. Not allowed on a template (the router checks).
     start_date: date | None = None
-    importance: int = Field(ge=0, le=2)
+    # Required: the frontend always sends one (its forms start on low)
+    importance: Importance
 
 class TaskRead(BaseModel):
     # What the API sends back for one task. user_id is left out on purpose since the frontend knows already 
@@ -51,8 +56,8 @@ class TaskRead(BaseModel):
     # Set on a copy made by the repeat job; the frontend uses it to hide editing
     template_id: uuid.UUID | None
     created_at: datetime
+    importance: Importance
     subtasks: list[SubtaskRead]
-    importance: int
 
 
 class TaskScheduledRead(TaskRead):
@@ -71,4 +76,5 @@ class TaskUpdate(BaseModel):
     start_date: date | None = None
     # None = leave subtasks alone; a list = make the subtasks match it exactly
     subtasks: list[SubtaskEdit] | None = None
-    importance: int = Field(default=None, ge=0, le=2)
+    # Not sent = leave as is. Typed without None, so a sent null is refused (the column can't be empty)
+    importance: Importance = None
